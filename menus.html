@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus — GMO Web Resto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2019;
+    --ink-2:#163026;
+    --bone:#efe6d3;
+    --bone-dim:#cfc3a9;
+    --brass:#c39a5b;
+    --tomato:#b0452c;
+    --rule:rgba(239,230,211,.16);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--ink);color:var(--bone);
+    font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.55;
+  }
+  a{color:inherit}
+  .shell{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ── masthead ─────────────────────────────── */
+  .masthead{padding:44px 0 30px;border-bottom:1px solid var(--rule)}
+  .back{font-size:13px;letter-spacing:.02em;color:var(--bone-dim);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+  .back:hover{color:var(--bone);border-color:var(--brass)}
+  h1{
+    font-family:"Fraunces",Georgia,serif;font-weight:600;
+    font-size:clamp(34px,7vw,64px);line-height:.98;letter-spacing:-.02em;
+    margin:22px 0 14px;max-width:14ch;
+  }
+  h1 em{font-style:normal;color:var(--brass)}
+  .lede{max-width:56ch;color:var(--bone-dim);font-size:16px;margin:0}
+  .legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:24px;font-size:12.5px;color:var(--bone-dim)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--brass);flex:none}
+  .dot.est{background:transparent;border:1px solid var(--bone-dim);border-radius:50%}
+
+  /* ── index rail ───────────────────────────── */
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:48px;align-items:start;padding:36px 0 80px}
+  .rail{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:22px 0 40px}
+  .rail h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);margin:0 0 14px;font-weight:600}
+  .rail ol{list-style:none;margin:0;padding:0}
+  .rail li{margin-bottom:2px}
+  .rail a{
+    display:flex;gap:9px;text-decoration:none;padding:6px 8px;border-radius:5px;
+    font-size:13.5px;color:var(--bone-dim);line-height:1.3;
+  }
+  .rail a:hover,.rail a:focus-visible{background:var(--ink-2);color:var(--bone);outline:none}
+  .rail .n{color:var(--brass);font-variant-numeric:tabular-nums;font-size:12px;padding-top:2px}
+
+  /* ── menu sections ────────────────────────── */
+  .menus{min-width:0}
+  .spot{padding:0 0 54px;margin-bottom:54px;border-bottom:1px solid var(--rule)}
+  .spot:last-child{border-bottom:0;margin-bottom:0}
+  .spot-head{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+  .spot h2{
+    font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(26px,4vw,40px);
+    line-height:1.05;letter-spacing:-.015em;margin:0;
+  }
+  .spot .where{font-size:13px;color:var(--bone-dim);letter-spacing:.01em}
+  .spot .facts{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--bone-dim);margin:10px 0 0}
+  .spot .facts a{text-decoration:none;border-bottom:1px solid var(--rule)}
+  .spot .facts a:hover{border-color:var(--brass)}
+
+  figure{margin:22px 0 26px}
+  figure img{width:100%;height:210px;object-fit:cover;display:block;border-radius:2px;filter:saturate(.92)}
+  figcaption{font-size:11.5px;color:var(--bone-dim);margin-top:7px;line-height:1.4}
+
+  .menu-card{background:linear-gradient(180deg,rgba(239,230,211,.035),rgba(239,230,211,.01));border:1px solid var(--rule);border-radius:4px;padding:26px 26px 8px}
+  .menu-card > h3{
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);
+    font-weight:600;margin:0 0 4px;
+  }
+  .menu-card > .sub{font-size:12.5px;color:var(--bone-dim);margin:0 0 20px}
+  .course{margin:0 0 26px}
+  .course h4{
+    font-family:"Fraunces",Georgia,serif;font-size:18px;font-weight:600;margin:0 0 10px;
+    letter-spacing:.01em;
+  }
+  .dish{display:flex;align-items:baseline;gap:10px;margin:0 0 9px}
+  .dish .nm{font-size:15px;line-height:1.35}
+  .dish .nm small{display:block;font-size:12.5px;color:var(--bone-dim);line-height:1.35;margin-top:1px}
+  .dish .lead{flex:1;border-bottom:1px dotted rgba(239,230,211,.28);transform:translateY(-3px);min-width:18px}
+  .dish .pr{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brass)}
+  .dish .pr.est{color:var(--bone-dim);font-style:italic}
+  .dish .pr.none{color:rgba(239,230,211,.3);letter-spacing:.1em}
+
+  .unpublished{margin:0}
+  .unpublished p.note{font-size:13.5px;color:var(--bone-dim);border-left:2px solid var(--tomato);padding-left:14px;margin:0 0 20px;max-width:60ch}
+
+  .src{margin:16px 0 22px;font-size:12px;color:var(--bone-dim)}
+  .src a{color:var(--bone-dim);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:2px}
+  .src a:hover{color:var(--brass)}
+
+  footer{border-top:1px solid var(--rule);padding:34px 0 70px;font-size:13px;color:var(--bone-dim)}
+  footer h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone);margin:0 0 12px}
+  footer ul{margin:0;padding-left:18px}
+  footer li{margin-bottom:7px;max-width:78ch}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;gap:24px}
+    .rail{position:static;max-height:none;border-bottom:1px solid var(--rule);padding-bottom:26px}
+    .rail ol{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+    .rail li{flex:none}
+    .rail a{white-space:nowrap;background:var(--ink-2)}
+    .menu-card{padding:20px 18px 4px}
+    figure img{height:170px}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="shell">
+    <a class="back" href="index.html">← Back to the prospect list</a>
+    <h1>The menu book: <em>twenty kitchens</em>, nothing online</h1>
+    <p class="lede">What these twenty restaurants actually serve. Where a kitchen publishes prices, they are reproduced exactly as published. Where it does not — which is most of them — the dishes are the ones documented in reviews and listings, set out without invented prices.</p>
+    <div class="legend">
+      <span><i class="dot"></i>Price published by the restaurant</span>
+      <span><i class="dot est"></i>Approximate price, third-party listing</span>
+      <span><i class="dot" style="background:transparent;border:1px solid rgba(239,230,211,.3)"></i>Dish confirmed, no price given</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell layout">
+  <nav class="rail" aria-label="Menu index">
+    <h2>Twenty restaurants</h2>
+    <ol id="railList"></ol>
+  </nav>
+  <main class="menus" id="menus"></main>
+</div>
+
+<footer>
+  <div class="shell">
+    <h2>Reading this honestly</h2>
+    <ul>
+      <li><strong>Prices.</strong> Only T-Marbouta publishes a full priced menu (Omega digital menu, read December 2026, VAT excluded, quoted in Lebanese pounds as printed). Akra, Baytna, TAJ Ehden and Babbaluci carry approximate prices from delivery or booking listings and are marked as such. Everything else is shown without a price because no price is public.</li>
+      <li><strong>Menus change.</strong> Lebanese kitchens rotate with the catch, the season and the market. Treat dish lists as what the kitchen is known for, not a contract.</li>
+      <li><strong>Photographs.</strong> Every photo is of the dish category, from Wikimedia Commons via Wikipedia — not a plate from that restaurant. They are here to show what the food is, and each is captioned with what it actually depicts.</li>
+      <li><strong>Why this matters for the pitch.</strong> Eighteen of twenty have no priced menu anywhere a customer can find. That is the product: a menu page that loads on a phone, in Arabic and English, with prices the owner can update themselves.</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const IMG = {
+  meze:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Petra_metzes.jpg/960px-Petra_metzes.jpg",
+  bream:     "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Sparus_aurata%2C_Alpes-Maritimes%2C_Provence-Alpes-C%C3%B4te_d%27Azur%2C_FR_imported_from_iNaturalist_photo_207799710.jpg/960px-Sparus_aurata%2C_Alpes-Maritimes%2C_Provence-Alpes-C%C3%B4te_d%27Azur%2C_FR_imported_from_iNaturalist_photo_207799710.jpg",
+  fatteh:    "https://upload.wikimedia.org/wikipedia/commons/0/08/%D9%81%D8%AA%D9%91%D8%A9_%D8%A8%D8%A7%D9%84%D9%84%D9%88%D8%B2_%D9%88_%D8%A7%D9%84%D8%B3%D9%91%D9%85%D9%86.jpg",
+  tabbouleh: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Tabouleh_1.JPG/960px-Tabouleh_1.JPG",
+  kibbeh:    "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Kibbeh3.jpg/960px-Kibbeh3.jpg",
+  muhammara: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Tanoreen_muhammara.jpg",
+  fattoush:  "https://upload.wikimedia.org/wikipedia/commons/9/93/Fattoush_mixed-salad.jpg",
+  burger:    "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/960px-RedDot_Burger.jpg",
+  octopus:   "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Octopuses_in_Tsukiji.JPG/960px-Octopuses_in_Tsukiji.JPG",
+  vongole:   "https://upload.wikimedia.org/wikipedia/commons/5/59/Spaghetti_vongole_2.jpg",
+  hummus:    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Lebanese_style_hummus.jpg/960px-Lebanese_style_hummus.jpg",
+  arak:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Arak_with_water_and_ice.jpg/960px-Arak_with_water_and_ice.jpg",
+  manti:     "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Kayseride_bir_restoranda_Kayseri_mant%C4%B1s%C4%B1_%28cropped%29.jpg/960px-Kayseride_bir_restoranda_Kayseri_mant%C4%B1s%C4%B1_%28cropped%29.jpg",
+  sashimi:   "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/241109_Shigaraki_ware_Koga_Shiga_pref_Japan01s3.jpg/960px-241109_Shigaraki_ware_Koga_Shiga_pref_Japan01s3.jpg",
+  manakish:  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Zaatar_Mankousheh.jpg/960px-Zaatar_Mankousheh.jpg",
+  shawarma:  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Shawarma_2.jpg/960px-Shawarma_2.jpg",
+  bruschetta:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/2014_Bruschetta_The_Larder_Chiang_Mai.jpg/960px-2014_Bruschetta_The_Larder_Chiang_Mai.jpg",
+  kofta:     "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Koofteh_tabrizi.jpg/960px-Koofteh_tabrizi.jpg",
+  tiramisu:  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tiramisu_-_Raffaele_Diomede.jpg/960px-Tiramisu_-_Raffaele_Diomede.jpg",
+  falafel:   "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Falafels_2.jpg/960px-Falafels_2.jpg"
+};
+
+const SPOTS = [
+  {
+    name:"T-Marbouta", city:"Hamra, Beirut", kind:"Lebanese café and cultural hub",
+    phone:"01 350 274", email:"cultural.events.tmarbouta@gmail.com",
+    img:IMG.meze, alt:"A Levantine mezze spread",
+    cap:"Mezze spread — Wikimedia Commons. Not a plate from T-Marbouta.",
+    published:true,
+    src:{label:"menu.omegasoftware.ca/tmarbouta (read Dec 2026)", url:"https://menu.omegasoftware.ca/tmarbouta"},
+    note:"The full house menu, prices exactly as printed, VAT excluded.",
+    courses:[
+      {title:"Kaakeh", items:[
+        {n:"Cheese kaakeh", d:"Mozzarella and Akkaoui cheese", p:"666,000 LL"},
+        {n:"Halawe kaakeh", p:"555,000 LL"},
+        {n:"Shankleesh kaakeh", p:"610,500 LL"},
+        {n:"Labneh kaakeh", p:"555,000 LL"},
+        {n:"Zaatar kaakeh", p:"499,500 LL"},
+        {n:"Halloum kaakeh", p:"666,000 LL"}
+      ]},
+      {title:"Salad", items:[
+        {n:"Tabbouleh", p:"666,000 LL"},
+        {n:"Fattouch", p:"721,500 LL"},
+        {n:"Arabic salad", p:"499,500 LL"},
+        {n:"Rocca and thyme salad", p:"666,000 LL"},
+        {n:"Beetroot salad", p:"666,000 LL"},
+        {n:"Cabbage salad", p:"610,500 LL"},
+        {n:"Yogurt with cucumber", p:"499,500 LL"},
+        {n:"Lentil salad", p:"555,000 LL"},
+        {n:"Raheb salad", d:"Charred aubergine, tomato, onion", p:"610,500 LL"}
+      ]},
+      {title:"Cold meza", items:[
+        {n:"Hommos", p:"610,500 LL"},
+        {n:"Hommos moutammam", d:"Topped with minced meat and pine nuts", p:"610,500 LL"},
+        {n:"Hommos with meat", p:"1,110,000 LL"},
+        {n:"Eggplant mutabbal", p:"610,500 LL"},
+        {n:"Balila", p:"499,500 LL"},
+        {n:"Laban fatteh", p:"666,000 LL"},
+        {n:"Tomato kibbe", p:"555,000 LL"},
+        {n:"Lentil kibbe", p:"610,500 LL"},
+        {n:"Grape leaves", p:"666,000 LL"},
+        {n:"Eggplant musaqaa", p:"550,000 LL"},
+        {n:"Hindbeh", p:"666,000 LL"},
+        {n:"Labneh plate", p:"555,000 LL"},
+        {n:"Labneh with rocca and olives", p:"610,500 LL"},
+        {n:"Halloumi plate", p:"666,000 LL"},
+        {n:"Mouhammara", p:"610,500 LL"},
+        {n:"Shanklish", p:"721,500 LL"}
+      ]},
+      {title:"Hot meza", items:[
+        {n:"Eggplant fatteh", p:"721,500 LL"},
+        {n:"Boiled egg", p:"555,000 LL"},
+        {n:"Fried egg", d:"Omelette, scrambled or sunny side up", p:"610,500 LL"},
+        {n:"Potato omelette", p:"610,500 LL"},
+        {n:"Vegetable omelette", p:"610,500 LL"},
+        {n:"Fava beans", p:"610,500 LL"},
+        {n:"Grilled cheese roll", p:"721,500 LL"},
+        {n:"Fried cheese roll", p:"721,500 LL"},
+        {n:"Pumpkin kibbe", p:"777,000 LL"},
+        {n:"Fried kibbe", p:"943,500 LL"},
+        {n:"Kibbe mloukiyeh", p:"610,500 LL"},
+        {n:"Batata harra", p:"721,500 LL"},
+        {n:"Grilled potato", p:"499,500 LL"},
+        {n:"French fries", p:"610,500 LL"},
+        {n:"Sausages", p:"1,110,000 LL"},
+        {n:"Sojok", d:"With debs remmen or mixed vegetables", p:"1,110,000 LL"},
+        {n:"Chicken liver", p:"888,000 LL"},
+        {n:"Beef with tomato", p:"1,110,000 LL"},
+        {n:"Ras asfoor", p:"1,332,000 LL"},
+        {n:"Chicken mousakhan", p:"888,000 LL"},
+        {n:"Chicken wings", d:"Fried or grilled", p:"721,500 LL"},
+        {n:"Cauliflower and eggplant", p:"610,500 LL"},
+        {n:"Fried cauliflower", p:"555,000 LL"},
+        {n:"Fried eggplant", p:"555,000 LL"}
+      ]},
+      {title:"Platters and grills", items:[
+        {n:"Arayes kafta", p:"1,110,000 LL"},
+        {n:"Kafta", p:"1,443,000 LL"},
+        {n:"Chicken shawarma plate", p:"1,332,000 LL"},
+        {n:"Taouk red", p:"1,221,000 LL"},
+        {n:"Half grilled chicken", p:"1,554,000 LL"},
+        {n:"Grilled chicken breast plate", d:"Two breasts with fries, the AUB order", p:"1,332,000 LL"},
+        {n:"Chicken escalope", p:"1,387,500 LL"},
+        {n:"Steamed rice in clay pot", p:"1,221,000 LL"},
+        {n:"Mix grill", d:"Two kafta, beef, one tawouk, fries and grilled vegetables", p:"1,998,000 LL"},
+        {n:"Beef BBQ", p:"1,831,500 LL"},
+        {n:"Kabbab khachkhach with rice", p:"1,332,000 LL"},
+        {n:"Beef shawarma plate", p:"1,554,000 LL"},
+        {n:"Kibbeh sajeyeh", p:"1,443,000 LL"}
+      ]},
+      {title:"T Marbouta burger", items:[
+        {n:"Lebanese burger", p:"888,000 LL"},
+        {n:"Lebanese burger platter", p:"1,110,000 LL"},
+        {n:"Chicken burger", p:"832,000 LL"}
+      ]}
+    ]
+  },
+  {
+    name:"Pierre & Friends", city:"Batroun", kind:"Seafood, resto-pub and beach bar",
+    phone:"03 352 930", email:null,
+    img:IMG.bream, alt:"Gilt-head bream, the Lebanese sea bream",
+    cap:"Gilt-head bream (ajaj) — Wikimedia Commons. Illustrates the catch, not the venue's plate.",
+    published:false,
+    src:{label:"TripAdvisor reviews and the venue's Instagram, via search summaries, Dec 2026", url:"https://www.tripadvisor.com/"},
+    note:"No fixed à-la-carte menu is published online. The kitchen is organised into Seafood, Salad and Cold Mezze, Hot Mezze, Taouk and Desserts, Fondue, and a seasonal New Menu. Catch and pricing rotate daily; some nights carry a minimum charge.",
+    courses:[
+      {title:"Seafood", items:[
+        {n:"Shrimp fatteh", d:"The dish regulars name first"},
+        {n:"Calamari fresh pané", d:"With lemon"},
+        {n:"Whole fried or grilled fish", d:"Red mullet (sultan ibrahim), white grouper (lokkos), whatever came in"},
+        {n:"Octopus Provençale"},
+        {n:"Mixed ceviche"}
+      ]},
+      {title:"Mezze and salads", items:[
+        {n:"Fattoush"},
+        {n:"Labneh balls with onion and tomato"},
+        {n:"Cold and hot mezze plates", d:"Portions run modest — order a couple more than you think"}
+      ]},
+      {title:"Pub side", items:[
+        {n:"Chicken quesadillas"},
+        {n:"Taouk"},
+        {n:"Charcuterie"},
+        {n:"Cheese fondue", d:"Chocolate fondue or baklava to finish"}
+      ]},
+      {title:"Drinks", items:[
+        {n:"Arak", d:"The default with seafood mezze"},
+        {n:"Beer, wine, cocktails"}
+      ]}
+    ]
+  },
+  {
+    name:"Baytna", city:"Tripoli", kind:"Lebanese, mezze and charcoal grills",
+    phone:"76 838 000", email:"baytnavenue@gmail.com",
+    img:IMG.fatteh, alt:"Fatteh with chickpeas, yogurt and pine nuts",
+    cap:"Fatteh — Wikimedia Commons. Illustrative of the dish, not the restaurant's plate.",
+    published:false,
+    src:{label:"DropOver listing prices, via search summary, Dec 2026", url:"https://www.dinestyapp.com/"},
+    note:"Prices below are the delivery-listing approximations, in dollars; they move with the market.",
+    courses:[
+      {title:"Fatteh and breakfast", items:[
+        {n:"Turkish fatteh", d:"Spiced, with meat", p:"≈ $4", est:true},
+        {n:"Malizia", d:"Traditional fatteh-style dish", p:"≈ $5", est:true},
+        {n:"Classic fatteh plate", d:"Toasted pita, warm chickpeas, strained yogurt, nuts"},
+        {n:"Foul mudammas", p:"≈ $2.50–3", est:true},
+        {n:"Baladiyeh cheese", p:"≈ $3", est:true},
+        {n:"Labneh with garlic", p:"≈ $3", est:true}
+      ]},
+      {title:"Grills and hot mezze", items:[
+        {n:"Mixed grill"},
+        {n:"Lamb chops"},
+        {n:"Shish taouk"},
+        {n:"Grilled chicken wings"},
+        {n:"Kafta with tahini"},
+        {n:"Kebab with cherries"},
+        {n:"Orfaliyyeh skewers"},
+        {n:"Grilled makanek", p:"≈ $9", est:true},
+        {n:"Grilled sojok", p:"≈ $9", est:true},
+        {n:"Halloumi with fig", p:"≈ $7", est:true},
+        {n:"Malseh", p:"≈ $8", est:true},
+        {n:"Grilled herb potatoes", p:"≈ $4", est:true}
+      ]},
+      {title:"Kebbeh and cold mezze", items:[
+        {n:"Kebbe nayye", p:"≈ $9", est:true},
+        {n:"Kebbe sajiya", p:"≈ $8", est:true},
+        {n:"Mahla Zamano kebbe", d:"The spiced heritage version", p:"≈ $11", est:true},
+        {n:"Kaakeh with vegetables", p:"≈ $3", est:true},
+        {n:"Fattoush, tabbouleh"},
+        {n:"Hummus tahini"},
+        {n:"Eggplant mutabbal"}
+      ]}
+    ]
+  },
+  {
+    name:"Ahwet Zeitouna", city:"Batroun old souks", kind:"Lebanese café, breakfast and mezze",
+    phone:"81 844 877", email:"Ahwetzeitouna@afkarholding.co",
+    img:IMG.tabbouleh, alt:"Tabbouleh",
+    cap:"Tabbouleh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Diner reviews and the venue's Instagram, Dec 2026", url:"https://www.instagram.com/ahwetzeitouna/"},
+    note:"No itemised menu with prices is published. Typical spend is quoted around LBP 2–4 million a head.",
+    courses:[
+      {title:"From the kitchen", items:[
+        {n:"Chicken osmaliyeh", d:"Named repeatedly by diners"},
+        {n:"Tabbouleh"},
+        {n:"Breakfast spreads", d:"Seafront mezze and morning plates, the marina view is the point"}
+      ]}
+    ]
+  },
+  {
+    name:"Al Ferdaws", city:"Ehden", kind:"Lebanese, kebbeh and mountain cooking",
+    phone:"06 560 444", email:"ehdenalferdaws@gmail.com",
+    img:IMG.kibbeh, alt:"Kibbeh",
+    cap:"Kibbeh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Review and listing summaries, Dec 2026", url:"https://www.facebook.com/"},
+    note:"Open since 1968. No published price list; recent diners quote roughly $60–75 a head, which is the complaint the profile carries.",
+    courses:[
+      {title:"Signatures", items:[
+        {n:"Kebbeh Zghartawiyeh", d:"The northern specialty the house is known for"},
+        {n:"Kafta with dibs el remmen", d:"Pomegranate molasses"},
+        {n:"Kebbeh b laban"}
+      ]},
+      {title:"Mezze", items:[
+        {n:"Fattoush"},
+        {n:"Tabbouleh"},
+        {n:"Vine leaves"},
+        {n:"Hummus"},
+        {n:"Hummus b lahmeh"},
+        {n:"Falafel"},
+        {n:"Seasonal fruit to finish"}
+      ]}
+    ]
+  },
+  {
+    name:"Locanda A La Granda", city:"Byblos old souk", kind:"Lebanese with a twist, castle terrace",
+    phone:"09 944 333", email:null,
+    img:IMG.muhammara, alt:"Muhammara",
+    cap:"Muhammara — Wikimedia Commons. The house red hummus is a cousin of this.",
+    published:false,
+    src:{label:"Diner reviews and the venue's Instagram, Dec 2026", url:"https://www.instagram.com/locandaalagranda/"},
+    note:"No fixed itemised price list online. Open since 2008 on Pepe Abed Street, facing the castle.",
+    courses:[
+      {title:"Known for", items:[
+        {n:"Red hummus", d:"The dish the kitchen is most cited for"},
+        {n:"Chicken osmalliyeh"},
+        {n:"Marinated chicken"},
+        {n:"Reworked mezze", d:"Classic plates rebuilt rather than repeated"}
+      ]}
+    ]
+  },
+  {
+    name:"LMATBAKH", city:"Mar Mikhael, Beirut", kind:"Modern Lebanese, chef's table",
+    phone:"70 600 609", email:null,
+    img:IMG.fattoush, alt:"Fattoush",
+    cap:"Fattoush — Wikimedia Commons. The house serves a reworked, bouquet-style version.",
+    published:false,
+    src:{label:"Diner reports and the venue's Instagram, Dec 2026", url:"https://www.instagram.com/lmatbakh.lb/"},
+    note:"Menus rotate, and several plates are chef's-table only. Chef's table was being promoted around $50 a head in December 2026; earlier 2025–26 formats ran $65–90.",
+    courses:[
+      {title:"Mezze and starters", items:[
+        {n:"Reworked fattoush", d:"Bite-sized, bouquet presentation"},
+        {n:"Warak enab", d:"With yogurt and pomegranate"},
+        {n:"Falafel schnitzel"},
+        {n:"Cauliflower salad", d:"With white grapes"},
+        {n:"Burrata with wild zaatar"},
+        {n:"Muhammara", d:"Two textures, shiso and turnip pearls"}
+      ]},
+      {title:"Mains", items:[
+        {n:"Arayes kafta", d:"Served with a laban shot"},
+        {n:"Lsenet", d:"Braised beef tongue, coriander vinaigrette"},
+        {n:"Burghul bi banadoura", d:"With slow-cooked beef cheek"},
+        {n:"Rez a djej", d:"Pomegranate molasses BBQ"},
+        {n:"Shrimp dates"},
+        {n:"Chicken msakhan"},
+        {n:"Shawarma lahme"}
+      ]},
+      {title:"Chef's table only", items:[
+        {n:"Mloukhiyé ravioli"},
+        {n:"Moghrabiyé ragout"},
+        {n:"Rotating desserts"}
+      ]},
+      {title:"Desserts", items:[
+        {n:"Choco tahini"},
+        {n:"Fraisier"},
+        {n:"Limonada Batrounieh", d:"Osmalieh dough, lemon curd, sorbet, crumble"}
+      ]}
+    ]
+  },
+  {
+    name:"BUCO", city:"Saifi Village, Beirut", kind:"Burgers and cocktails",
+    phone:"03 843 474", email:null,
+    img:IMG.burger, alt:"A hamburger",
+    cap:"Burger — Wikimedia Commons. Illustrative of the format, not the house build.",
+    published:false,
+    src:{label:"Listing and review summaries, Dec 2026", url:"https://www.instagram.com/buco.lb/"},
+    note:"No menu published; the ordering link is a Linktree. No. 39 on MENA's 50 Best Restaurants 2026.",
+    courses:[
+      {title:"The short menu", items:[
+        {n:"Burgers", d:"Beef and chicken builds, the reason it made MENA's 50 Best"},
+        {n:"Cocktails", d:"The bar is half the proposition"},
+        {n:"Sides", d:"Fries and the usual supporting cast"}
+      ]}
+    ]
+  },
+  {
+    name:"Chez Maguy", city:"Batroun", kind:"Seafood on the terrace",
+    phone:"03 439 147", email:null,
+    img:IMG.octopus, alt:"Octopus at market",
+    cap:"Octopus — Wikimedia Commons. Illustrative of the seafood, not the plate.",
+    published:false,
+    src:{label:"Dinesty listing and TripAdvisor reviews, via search summary, Dec 2026", url:"https://www.instagram.com/chezmaguy/"},
+    note:"Bahsa Street, Makaad el Mir. Big footfall, a 3.2 rating and billing complaints — confirm prices before ordering.",
+    courses:[
+      {title:"Raw and crudo", items:[
+        {n:"Raw white fish or tuna", d:"Sashimi style, when the catch is right"},
+        {n:"Sea urchins (touta)"}
+      ]},
+      {title:"Cooked seafood", items:[
+        {n:"Calamari", d:"Grilled or pané"},
+        {n:"Grilled octopus"},
+        {n:"Fish kebbeh"},
+        {n:"Fish bizri plate"},
+        {n:"Coquilles (scallops)"},
+        {n:"Shrimp", d:"Provençal or in a clay pot"},
+        {n:"Daily catch", d:"Seabass, dorad gris, whatever the boats brought"}
+      ]},
+      {title:"Mezze and casual plates", items:[
+        {n:"Fattoush, hommos, labneh with kaak"},
+        {n:"Halloumi"},
+        {n:"Eggs with awarma"},
+        {n:"Foul"}
+      ]}
+    ]
+  },
+  {
+    name:"The Wooden Cellar", city:"Mar Mikhael, Beirut", kind:"Italian and French, live music",
+    phone:"76 808 392", email:null,
+    img:IMG.vongole, alt:"Spaghetti alle vongole",
+    cap:"Spaghetti alle vongole — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Review and social listings, Dec 2026", url:"https://www.instagram.com/thewoodencellar/"},
+    note:"No published prices. Typical spend is quoted around LBP 4–6 million a head.",
+    courses:[
+      {title:"Pasta", items:[
+        {n:"Truffle pasta", d:"The recurring must-try"},
+        {n:"Pesto linguine"},
+        {n:"Carbonara"},
+        {n:"Lasagne"},
+        {n:"Ravioli"},
+        {n:"Spaghetti aglio e olio"},
+        {n:"Gnocchi"}
+      ]},
+      {title:"Pizza and sharing plates", items:[
+        {n:"Wood-fired pizza", d:"Pepperoni, pistachio"},
+        {n:"Truffle fries"},
+        {n:"Burrata"},
+        {n:"Cheese fondue and raclette"},
+        {n:"Cheese and charcuterie platter"}
+      ]},
+      {title:"Mains", items:[
+        {n:"Filet steak"},
+        {n:"Wine by the bottle, cocktails"}
+      ]}
+    ]
+  },
+  {
+    name:"Akra", city:"Al Koura Square, Tripoli", kind:"Breakfast, foul and fatteh",
+    phone:"06 438 500", email:null,
+    img:IMG.hummus, alt:"Hummus",
+    cap:"Hummus — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"DropOver delivery prices, via search summary, Dec 2026", url:"https://www.tripadvisor.com/"},
+    note:"Open 5 AM to 5 PM, cash only. Prices are the delivery-listing approximations in Lebanese pounds and move often.",
+    courses:[
+      {title:"Breakfast", items:[
+        {n:"Foul", d:"Slow-cooked fava, tahini or lemon and olive oil", p:"≈ 350,000 LL", est:true},
+        {n:"Fatteh", d:"Crisp pita, yogurt, chickpeas", p:"≈ 450,000 LL", est:true},
+        {n:"Fatteh with meat", p:"≈ 750,000 LL", est:true},
+        {n:"Hummus", p:"≈ 350,000 LL", est:true},
+        {n:"Hummus 'Malaysian'", d:"Spiced house version", p:"≈ 450,000 LL", est:true},
+        {n:"Hummus with meat", p:"≈ 750,000 LL", est:true},
+        {n:"Maliziyeh", d:"Spiced chickpea and nut style"},
+        {n:"Kafta"},
+        {n:"Sfiha pies"},
+        {n:"Warm bread"}
+      ]}
+    ]
+  },
+  {
+    name:"Chez Walid", city:"Jounieh Bay", kind:"Seafood and fish mezze",
+    phone:"03 239 269", email:null,
+    img:IMG.arak, alt:"Arak with water and ice",
+    cap:"Arak — Wikimedia Commons. The standard pairing with a Jounieh fish lunch.",
+    published:false,
+    src:{label:"Listing and review summaries, Dec 2026", url:"https://www.instagram.com/chezwalidrestaurant/"},
+    note:"No published menu. Open daily noon to midnight on the bay; the terrace is the reason people come back.",
+    courses:[
+      {title:"From the sea", items:[
+        {n:"Whole grilled fish", d:"Chosen from the display"},
+        {n:"Fried fish", d:"Bizri and small fry"},
+        {n:"Shrimp"},
+        {n:"Octopus"}
+      ]},
+      {title:"Mezze", items:[
+        {n:"Fish mezze spread", d:"The house format"},
+        {n:"Tabbouleh, fattoush"},
+        {n:"Hummus"}
+      ]},
+      {title:"To drink", items:[
+        {n:"Arak"},
+        {n:"Local wine"}
+      ]}
+    ]
+  },
+  {
+    name:"Seza — Bistro Arménien", city:"Mar Mikhael, Beirut", kind:"Armenian and Lebanese",
+    phone:"03 251 257", email:"seza.bistroarmenien@gmail.com",
+    img:IMG.manti, alt:"Manti",
+    cap:"Manti — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and reviews, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    note:"Dinner service. Menu sections below follow the house listing; prices are not published.",
+    courses:[
+      {title:"Cold starters", items:[
+        {n:"Chi koefte", d:"Cracked wheat with meat and herbs"},
+        {n:"Imam bayildi"},
+        {n:"Potato kebbe"}
+      ]},
+      {title:"Hot starters", items:[
+        {n:"Manti", d:"Folded dough with beef or mushroom, yogurt and tomato"},
+        {n:"Sujok", d:"Hot appetiser"},
+        {n:"Sujok omelette"},
+        {n:"Rekakat basterma or sujok", d:"Four pieces"},
+        {n:"Lahmajun"},
+        {n:"Su boerek"}
+      ]},
+      {title:"Mains", items:[
+        {n:"Yogurt kebab"},
+        {n:"Frike and kavourma"},
+        {n:"Fishne kebab", d:"Cherry meatballs"},
+        {n:"Group set menu"}
+      ]},
+      {title:"Drinks and sweets", items:[
+        {n:"House and Ksara wines, arak, beer, spirits"},
+        {n:"Complimentary sweets with the bill"}
+      ]}
+    ]
+  },
+  {
+    name:"Casablanca", city:"Ain el Mreisseh, Beirut", kind:"Mediterranean with Asian and French touches",
+    phone:"01 369 334", email:null,
+    img:IMG.sashimi, alt:"Sashimi",
+    cap:"Sashimi — Wikimedia Commons. The kitchen runs raw fish and small plates.",
+    published:false,
+    src:{label:"Review and Instagram summaries, Dec 2026", url:"https://www.instagram.com/casablancabeirut/"},
+    note:"A compact menu that turns with the market. Sunday brunch is a separate service. No prices published.",
+    courses:[
+      {title:"Petits plats", items:[
+        {n:"Calamari salt and pepper", d:"With coriander dip"},
+        {n:"Cabbage tempura rolls"},
+        {n:"Summer rolls", d:"Shrimp, avocado, herbs"},
+        {n:"Fried gyoza", d:"Shrimp or calamari"},
+        {n:"Warm organic salad"},
+        {n:"Grilled calamari salad"}
+      ]},
+      {title:"Grands plats", items:[
+        {n:"Fish of the day", d:"Grilled, roasted, fried, steamed or simmered"},
+        {n:"Handmade pasta and ravioli"},
+        {n:"Grilled octopus"},
+        {n:"Sashimi and carpaccio"},
+        {n:"Meat plates"}
+      ]},
+      {title:"Brunch, desserts, drinks", items:[
+        {n:"Egg dishes and seasonal produce", d:"Sundays"},
+        {n:"Pastries"},
+        {n:"Wine, cocktails, sake"}
+      ]}
+    ]
+  },
+  {
+    name:"Mosaic Restaurant", city:"Phoenicia Hotel, Beirut", kind:"Lebanese buffet and all-day dining",
+    phone:"01 357 027", email:"mosaic@phoenicia-ic.com",
+    img:IMG.manakish, alt:"Zaatar manakish",
+    cap:"Zaatar manakish — Wikimedia Commons. The buffet bakes them to order.",
+    published:false,
+    src:{label:"Hotel listing and buffet reviews, Dec 2026", url:"https://phoeniciabeirut.com/"},
+    note:"A breakfast buffet rather than a menu; the spread rotates daily and seasonally. Quoted at roughly $40–50 a head.",
+    courses:[
+      {title:"Lebanese table", items:[
+        {n:"Foul mdammas"},
+        {n:"Hummus"},
+        {n:"Moutabbal", d:"Including a beetroot version"},
+        {n:"Labneh"},
+        {n:"Zaatar, sumac, olives, fresh vegetables"},
+        {n:"Saj and markouk bread"}
+      ]},
+      {title:"Live stations and bakery", items:[
+        {n:"Eggs to order", d:"Including eggs Benedict"},
+        {n:"Manakish from the bread oven"},
+        {n:"Rotating carving and grill station", d:"Shawarma or grilled items on some visits"}
+      ]},
+      {title:"Hot and cold", items:[
+        {n:"Bacon, sausages, hash browns, grilled tomato, mushrooms, beans"},
+        {n:"Grilled salmon"},
+        {n:"Smoked salmon, cold cuts, local and international cheeses"}
+      ]},
+      {title:"Pastry and fruit", items:[
+        {n:"Croissants, Danish, pancakes, waffles"},
+        {n:"Knefeh, mouhallabiyah"},
+        {n:"Cut fruit, Taanayel yogurt, Bircher muesli, cereals"},
+        {n:"Juices, milk"}
+      ]}
+    ]
+  },
+  {
+    name:"Estephan Restaurant", city:"Broummana", kind:"Lebanese mezze, oven plates, grills",
+    phone:"70 969 718", email:null,
+    img:IMG.shawarma, alt:"Shawarma",
+    cap:"Shawarma — Wikimedia Commons. The house serves it as a mezze roll.",
+    published:false,
+    src:{label:"Dinesty listing and reviews, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    note:"Same family as Estephan Batroun, which runs its menu through Omega. Dish lists below follow the house listing; prices are not published.",
+    courses:[
+      {title:"Cold mezze and salads", items:[
+        {n:"Hummus, mutabbal, muhammara"},
+        {n:"Vine leaves with yogurt"},
+        {n:"Roasted eggplant"},
+        {n:"Tabbouleh, fattoush"},
+        {n:"Beetroot salad"},
+        {n:"Bizri salad"},
+        {n:"Feta"}
+      ]},
+      {title:"Hot mezze", items:[
+        {n:"Fries, batata harra"},
+        {n:"Sambousik", d:"Spinach and cheese"},
+        {n:"Grilled cheese rolls"},
+        {n:"Shawarma rolls", d:"Chicken or beef"},
+        {n:"Kabab balls with cherry"},
+        {n:"Shish barak"},
+        {n:"Shrimp fatteh"}
+      ]},
+      {title:"Oven, grill and mains", items:[
+        {n:"Chicken and mushroom"},
+        {n:"Soujouk"},
+        {n:"Makanik"},
+        {n:"Kafta"},
+        {n:"Taouk"},
+        {n:"Beef"},
+        {n:"Fresh fish"},
+        {n:"Lamb chops / lekmit kharouf"}
+      ]},
+      {title:"Desserts", items:[
+        {n:"Em Estephan", d:"Bread pudding with cream and pistachio, the signature"},
+        {n:"Knefeh"},
+        {n:"Osmaliyeh bel ashta"},
+        {n:"Chocolate pear cake"}
+      ]}
+    ]
+  },
+  {
+    name:"BABBALUCI", city:"Pasteur, Beirut", kind:"Contemporary Italian",
+    phone:"03 977 735", email:null,
+    img:IMG.bruschetta, alt:"Bruschetta",
+    cap:"Bruschetta — Wikimedia Commons. Illustrative of the Italian small-plate register.",
+    published:false,
+    src:{label:"Dinesty and Quack listings, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    note:"Sourdough pizza, 72-hour ferment, 80% hydration, gluten-free on request; gluten-free pasta too. Prices are listing approximations in dollars.",
+    courses:[
+      {title:"Pizza", items:[
+        {n:"Margherita", p:"≈ $18", est:true},
+        {n:"Tartufo Nero", d:"Mushroom and truffle", p:"≈ $29", est:true},
+        {n:"La Parma", d:"Cured ham, greens, cheese", p:"≈ $26", est:true},
+        {n:"Classica, La Bresaola, Burrrrata, Diabolica, Alla Mortadella"}
+      ]},
+      {title:"Pasta", items:[
+        {n:"Pesto Stracciatella", d:"Trofie, pistachio pesto", p:"≈ $22", est:true},
+        {n:"Al Tartufo", d:"Linguine, white truffle", p:"≈ $30", est:true},
+        {n:"Gamberi Linguini", d:"Shrimp, lobster bisque", p:"≈ $32", est:true},
+        {n:"Rosalia", d:"Tagliolini, chili, smoked cheese", p:"≈ $17", est:true},
+        {n:"Ravioli Gyoza, Spicy Rigatoni, Gnocchi Arrabiata, Miss Carbonara"}
+      ]}
+    ]
+  },
+  {
+    name:"TAJ Ehden", city:"Mist Hotel, Ehden", kind:"Lebanese mezze and grills",
+    phone:"79 111 551", email:null,
+    img:IMG.kofta, alt:"Kofta",
+    cap:"Kofta — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"mist-menu.com listing, via search summary, Dec 2026", url:"https://www.mist-menu.com/"},
+    note:"Prices below are the posted menu ranges in dollars.",
+    courses:[
+      {title:"Salads and cold mezze", items:[
+        {n:"Tabbouleh, fattoush"},
+        {n:"Rocket thyme salad"},
+        {n:"Vegetables plate, mixed pickles"},
+        {n:"Hommos", d:"Also hommos ma lahme"},
+        {n:"Eggplant mutabal"},
+        {n:"Labneh", d:"Plain, TAJ labneh, vegetable, garlic"},
+        {n:"Shanklish, hindbeh, beetroot"},
+        {n:"Vine leaves, baladieh cheese, string cheese, goat cheese, darfiye cheese"},
+        {n:"Raw kebbeh, tebleh"}
+      ]},
+      {title:"Hot mezze and specials", items:[
+        {n:"Sambousik"},
+        {n:"Makanek"},
+        {n:"Seasoned wings"},
+        {n:"Seasoned shrimp"},
+        {n:"Pomegranate or cherry-glazed kebab"},
+        {n:"Stuffed vine leaves with meat"},
+        {n:"Regional kebbeh plates", p:"≈ $12–20", est:true}
+      ]},
+      {title:"From the grill", items:[
+        {n:"Skewers and kafta"},
+        {n:"Arayes"},
+        {n:"Mixed platters", p:"≈ $12–29", est:true}
+      ]},
+      {title:"Sweets", items:[
+        {n:"Ehden sweets and cheese pastries", p:"≈ $3.50–7", est:true},
+        {n:"Fruit plates", p:"≈ $3.50–7", est:true}
+      ]}
+    ]
+  },
+  {
+    name:"Marinella Trattoria", city:"Mar Mikhael, Beirut", kind:"Italian trattoria",
+    phone:"03 559 987", email:null,
+    img:IMG.tiramisu, alt:"Tiramisu",
+    cap:"Tiramisu — Wikimedia Commons. One of the house desserts.",
+    published:false,
+    src:{label:"Plate menu PDF and review listings, via search summary, Dec 2026", url:"https://www.instagram.com/marinella_trattoria/"},
+    note:"Trattoria plates, no pizza. Menu rotates; no prices published.",
+    courses:[
+      {title:"Pasta and specials", items:[
+        {n:"Linguine alle vongole"},
+        {n:"Paccheri bolognese"},
+        {n:"Ravioli aux épinards"},
+        {n:"Spaghetti al basilico"},
+        {n:"Spaghetti puttanesca"},
+        {n:"Rigatoni alla vodka"},
+        {n:"Penne alla nonna"},
+        {n:"Lobster linguini"},
+        {n:"Risotto forestiere"}
+      ]},
+      {title:"Mains", items:[
+        {n:"Piccata lemonata"},
+        {n:"Scaloppine al limone"}
+      ]},
+      {title:"Antipasti and salads", items:[
+        {n:"Bruschetta burrata"},
+        {n:"Mortadella bruschetta"},
+        {n:"Deli platter"},
+        {n:"Fennel salad"},
+        {n:"Eggplant caponata"},
+        {n:"Carpaccio"},
+        {n:"Fresh crab salad"},
+        {n:"Vitello tonnato"}
+      ]},
+      {title:"Desserts", items:[
+        {n:"Tiramisu"},
+        {n:"Apple crumble"},
+        {n:"Lemon tart"},
+        {n:"Chocolate mousse"}
+      ]}
+    ]
+  },
+  {
+    name:"Fakhreddine Breakfast", city:"Baakleen, Chouf", kind:"Lebanese breakfast",
+    phone:"05 300 821", email:null,
+    img:IMG.falafel, alt:"Falafel",
+    cap:"Falafel — Wikimedia Commons. The morning table runs to foul, fatteh and fried things.",
+    published:false,
+    src:{label:"Review summaries, Dec 2026", url:"https://www.nogarlicnoonions.com/"},
+    note:"A village breakfast room, not the Kasr Fakhreddine restaurant brand. No menu or prices published; it works on repeat local trade.",
+    courses:[
+      {title:"The morning table", items:[
+        {n:"Foul", d:"Home-style, the reason people drive out"},
+        {n:"Fatteh"},
+        {n:"Fresh vegetables"},
+        {n:"Arched terrace", d:"Jams and fruit on the breakfast spread"}
+      ]}
+    ]
+  }
+];
+
+const railList = document.getElementById("railList");
+const menus = document.getElementById("menus");
+
+function esc(s){return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+
+railList.innerHTML = SPOTS.map((s,i) =>
+  '<li><a href="#spot-' + (i+1) + '"><span class="n">' + String(i+1).padStart(2,"0") + '</span><span>' + esc(s.name) + '</span></a></li>'
+).join("");
+
+function dishRow(d){
+  const cls = d.p ? (d.est ? "pr est" : "pr") : "pr none";
+  const price = d.p ? esc(d.p) : "—";
+  return '<div class="dish"><span class="nm">' + esc(d.n) +
+         (d.d ? '<small>' + esc(d.d) + '</small>' : '') +
+         '</span><span class="lead"></span><span class="' + cls + '">' + price + '</span></div>';
+}
+
+menus.innerHTML = SPOTS.map((s,i) => {
+  const body = s.published
+    ? '<div class="menu-card"><h3>Published menu</h3><p class="sub">' + esc(s.note) + '</p>' +
+      s.courses.map(c =>
+        '<div class="course"><h4>' + esc(c.title) + '</h4>' + c.items.map(dishRow).join("") + '</div>'
+      ).join("") + '</div>'
+    : '<div class="menu-card"><h3>Dishes, as documented</h3><p class="sub">' + esc(s.note) + '</p>' +
+      s.courses.map(c =>
+        '<div class="course"><h4>' + esc(c.title) + '</h4>' + c.items.map(dishRow).join("") + '</div>'
+      ).join("") + '</div>';
+
+  return '<section class="spot" id="spot-' + (i+1) + '">' +
+    '<div class="spot-head"><h2>' + esc(s.name) + '</h2><span class="where">' + esc(s.city) + '</span></div>' +
+    '<p class="facts"><span>' + esc(s.kind) + '</span>' +
+      '<a href="tel:+961' + s.phone.replace(/[^0-9]/g,"").replace(/^0/,"") + '">' + esc(s.phone) + '</a>' +
+      (s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : '<span>No email published</span>') +
+    '</p>' +
+    '<figure><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"><figcaption>' + esc(s.cap) + '</figcaption></figure>' +
+    body +
+    '<p class="src">Source: <a href="' + s.src.url + '" rel="noopener">' + esc(s.src.label) + '</a></p>' +
+    '</section>';
+}).join("");
+</script>
+</body>
+</html>

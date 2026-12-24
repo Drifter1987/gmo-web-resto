@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMO Web Resto — Website-less Restaurant Leads</title>
+<style>
+  :root{
+    --paper:#faf7f1;
+    --ink:#1c1a16;
+    --muted:#6f675c;
+    --line:#e2dbcf;
+    --card:#fffdf9;
+    --cedar:#0f5132;
+    --terra:#b5563a;
+    --gold:#a9803a;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  a{color:var(--cedar)}
+  header{
+    padding:28px 20px 20px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fffdf8,#f4eee3);
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  .kicker{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--terra);font-weight:700;margin:0 0 8px;
+  }
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(24px,5vw,36px);line-height:1.15;margin:0 0 10px;font-weight:600;
+  }
+  .sub{margin:0;color:var(--muted);max-width:62ch}
+  .stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px}
+  .stat{font-size:13px;color:var(--muted)}
+  .stat b{display:block;font-size:22px;color:var(--ink);font-family:Georgia,serif;font-weight:600}
+  .controls{
+    position:sticky;top:0;z-index:5;
+    background:rgba(250,247,241,.96);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:12px 20px;
+  }
+  .controls .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type="search"]{
+    flex:1 1 220px;min-width:0;
+    padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card);font-size:15px;color:var(--ink);
+  }
+  input[type="search"]:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--cedar);border-color:var(--cedar);color:#fff}
+  main{padding:8px 20px 60px}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  thead th{
+    text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;padding:12px 10px;border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:hover{background:#fffdf8}
+  .name{font-weight:650;font-size:16px;line-height:1.3}
+  .meta{font-size:13px;color:var(--muted);margin-top:2px}
+  .score{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  .score small{display:block;font-weight:400;color:var(--muted)}
+  .rating-pill{
+    display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700;
+    background:#e9f2ea;color:var(--cedar);
+  }
+  .rating-pill.mid{background:#fbf1de;color:#8a6415}
+  .rating-pill.low{background:#fbe9e4;color:var(--terra)}
+  .no-site{
+    display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    background:#fbe9e4;color:var(--terra);border-radius:4px;padding:3px 7px;font-weight:700;
+  }
+  .contact{font-size:14px;white-space:nowrap}
+  .contact a{text-decoration:none}
+  .contact a:hover{text-decoration:underline}
+  .email{font-size:13px;word-break:break-all}
+  .none{color:#a49b8d;font-size:13px;font-style:italic}
+  .note{font-size:12px;color:var(--muted);margin-top:6px;max-width:34ch}
+  .status-cell{min-width:180px;width:180px}
+  .card .status-block{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .badge{
+    display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .st-new{background:#efe9dd;color:#6f675c;border-color:#e0d7c7}
+  .st-contacted{background:#e4eaf3;color:#2f4f74;border-color:#d3deeb}
+  .st-replied{background:#fbf1de;color:#8a6415;border-color:#f0e2c4}
+  .st-meeting{background:#ece5f4;color:#5b4180;border-color:#ded3ec}
+  .st-won{background:#e3f0e6;color:#0f5132;border-color:#cfe3d5}
+  .st-lost{background:#fbe9e4;color:#b5563a;border-color:#f3d8d0}
+  .status-select{
+    display:block;width:100%;margin-top:8px;padding:7px 8px;font-size:13px;
+    border:1px solid var(--line);border-radius:8px;background:var(--card);
+    color:var(--ink);font-family:inherit;
+  }
+  .notes-input{
+    display:block;width:100%;margin-top:6px;padding:7px 8px;font-size:12.5px;line-height:1.4;
+    border:1px solid var(--line);border-radius:8px;background:var(--card);
+    color:var(--ink);font-family:inherit;resize:vertical;min-height:34px;
+  }
+  .notes-input::placeholder{color:#a49b8d}
+  .status-select:focus,.notes-input:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
+  footer{
+    border-top:1px solid var(--line);padding:22px 20px 50px;color:var(--muted);font-size:13px;
+  }
+  footer h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+  footer ul{margin:0 0 14px;padding-left:18px}
+  footer li{margin-bottom:5px}
+  .cards{display:none}
+  @media (max-width:760px){
+    table{display:none}
+    .cards{display:grid;gap:12px;margin-top:14px}
+    .card{
+      background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+    }
+    .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .card .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:8px}
+    .card .row span:first-child{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">GMO Web Resto · Prospecting list</p>
+    <h1>Lebanese restaurants with no website</h1>
+    <p class="sub">Twenty well-rated, high-volume restaurants across Lebanon whose Google Business Profile has no website attached. Each one is a website build waiting to happen — contact details are below. <a href="menus.html">See what each kitchen actually serves →</a></p>
+    <div class="stats">
+      <div class="stat"><b>20</b>restaurants</div>
+      <div class="stat"><b>8</b>cities &amp; towns</div>
+      <div class="stat"><b id="statEmail">6</b>with a public email</div>
+      <div class="stat"><b>0</b>with a website</div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search name, area or cuisine…" aria-label="Search restaurants">
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <table id="table">
+    <thead>
+      <tr>
+        <th>Restaurant</th>
+        <th>Status</th>
+        <th>Rating</th>
+        <th>Location</th>
+        <th>Phone</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="cards" id="cards"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>How this list was built</h2>
+    <ul>
+      <li><strong>No website</strong> means the Google Business Profile shows no website link (and no site turned up in search) as of December 2026 — only phone, Instagram or a third-party menu link.</li>
+      <li>Ranked by Google review volume, which is the best public proxy for footfall. Ratings are Google’s; high volume with a mid rating (Barbar-style street food aside) usually means service problems, not food problems — still a site to build.</li>
+      <li><strong>Emails</strong> were taken from the venue’s own public listings only. “Not published” is a fact about the listing, not a guess: those restaurants are reachable by phone or Instagram DM. No address here was invented.</li>
+      <li>Phones are shown in local Lebanese format; every one is tappable on mobile.</li>
+      <li>Excluded on purpose: restaurants with real sites (Loris, Amaleen, Capitale, Baron, Al Falamanki, Chez Zakhia, Manarat Al Khalij, Margherita Mare, Hanna Mitri, Abu Naim, Jammal, Hallab), and closed ones (Enab, ASH, Chez Sami, Tawlet Mar Mikhael, Onno Bistro).</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const RESTAURANTS = [
+  {
+    name: "T-Marbouta",
+    city: "Beirut",
+    area: "Hamra Square, Beirut",
+    cuisine: "Lebanese · café · cultural hub",
+    rating: 4.5,
+    reviews: 2345,
+    phone: "01 350 274",
+    email: "cultural.events.tmarbouta@gmail.com",
+    note: "Email is for cultural events; no reservation email published."
+  },
+  {
+    name: "Pierre & Friends",
+    city: "Batroun",
+    area: "Batroun southern shore (Thoum)",
+    cuisine: "Seafood · beach bar · live music",
+    rating: 4.5,
+    reviews: 1900,
+    phone: "03 352 930",
+    email: null,
+    note: "Books by phone/WhatsApp and Instagram; busiest sunset venue on the coast."
+  },
+  {
+    name: "Baytna",
+    city: "Tripoli",
+    area: "Tripoli",
+    cuisine: "Lebanese · mezze & grills",
+    rating: 4.4,
+    reviews: 1721,
+    phone: "76 838 000",
+    email: "baytnavenue@gmail.com",
+    note: "Dam w Farez-style menu; large garden seating."
+  },
+  {
+    name: "Ahwet Zeitouna",
+    city: "Batroun",
+    area: "Batroun old souks",
+    cuisine: "Lebanese café · breakfast & mezze",
+    rating: 4.5,
+    reviews: 803,
+    phone: "81 844 877",
+    email: "Ahwetzeitouna@afkarholding.co",
+    note: "Runs on Instagram; part of Afkar Holding."
+  },
+  {
+    name: "Al Ferdaws",
+    city: "Ehden",
+    area: "Nabeh Mar Sarkis Rd, Ehden",
+    cuisine: "Lebanese · kebbeh · mountain views",
+    rating: 3.6,
+    reviews: 747,
+    phone: "06 560 444",
+    email: "ehdenalferdaws@gmail.com",
+    note: "Operating since 1968. Rating dragged by pricing complaints — reputation needs a site that tells its story."
+  },
+  {
+    name: "Locanda A La Granda",
+    city: "Byblos",
+    area: "Pepe Abed St, Old Souk, Byblos",
+    cuisine: "Lebanese with a twist · castle terrace",
+    rating: 4.5,
+    reviews: 728,
+    phone: "09 944 333",
+    email: null,
+    note: "Instagram-only presence despite being a Byblos landmark since 2008."
+  },
+  {
+    name: "LMATBAKH",
+    city: "Beirut",
+    area: "Armenia St, Mar Mikhael, Beirut",
+    cuisine: "Modern Lebanese · chef’s table",
+    rating: 4.8,
+    reviews: 633,
+    phone: "70 600 609",
+    email: null,
+    note: "Highest-rated kitchen on this list; booking runs through Instagram."
+  },
+  {
+    name: "BUCO",
+    city: "Beirut",
+    area: "Gouraud St, Saifi Village, Beirut",
+    cuisine: "Burgers · cocktail bar",
+    rating: 4.5,
+    reviews: 516,
+    phone: "03 843 474",
+    email: null,
+    note: "No. 39 on MENA’s 50 Best Restaurants 2026 — and no website at all."
+  },
+  {
+    name: "Chez Maguy",
+    city: "Batroun",
+    area: "Bahsa St, Makaad el Mir, Batroun",
+    cuisine: "Seafood · seaside terrace",
+    rating: 3.2,
+    reviews: 523,
+    phone: "03 439 147",
+    email: null,
+    note: "Big footfall, weak rating — service and pricing complaints. Prime rebuild candidate."
+  },
+  {
+    name: "The Wooden Cellar",
+    city: "Beirut",
+    area: "Pharoun St, Mar Mikhael, Beirut",
+    cuisine: "Italian · French · live music",
+    rating: 4.6,
+    reviews: 479,
+    phone: "76 808 392",
+    email: null,
+    note: "Facebook and Instagram only."
+  },
+  {
+    name: "Akra",
+    city: "Tripoli",
+    area: "Al Koura Square, Tripoli",
+    cuisine: "Breakfast · foul & fatteh",
+    rating: 4.2,
+    reviews: 425,
+    phone: "06 438 500",
+    email: null,
+    note: "Tripoli institution, opens 5 AM, cash only."
+  },
+  {
+    name: "Chez Walid",
+    city: "Jounieh",
+    area: "Jounieh Bay coast",
+    cuisine: "Seafood · fish mezze",
+    rating: 4.7,
+    reviews: 248,
+    phone: "03 239 269",
+    email: null,
+    note: "Sea-view terrace; phone and Instagram only."
+  },
+  {
+    name: "Seza — Bistro Arménien",
+    city: "Beirut",
+    area: "Patriarch Arida St, Mar Mikhael, Beirut",
+    cuisine: "Armenian · family recipes",
+    rating: 4.5,
+    reviews: 231,
+    phone: "03 251 257",
+    email: "seza.bistroarmenien@gmail.com",
+    note: "Family-run; grandmother’s recipes. Dinner only."
+  },
+  {
+    name: "Casablanca",
+    city: "Beirut",
+    area: "Ain el Mreisseh, Beirut",
+    cuisine: "Mediterranean · Asian touches",
+    rating: 4.4,
+    reviews: 211,
+    phone: "01 369 334",
+    email: null,
+    note: "Reservations by phone; Instagram only."
+  },
+  {
+    name: "Mosaic Restaurant",
+    city: "Beirut",
+    area: "Phoenicia Hotel, Beirut",
+    cuisine: "Lebanese buffet · all-day dining",
+    rating: 4.6,
+    reviews: 168,
+    phone: "01 357 027",
+    email: "mosaic@phoenicia-ic.com",
+    note: "Listed only under the hotel; the restaurant has no page of its own."
+  },
+  {
+    name: "Estephan Restaurant",
+    city: "Broummana",
+    area: "Achkar St, Broummana",
+    cuisine: "Lebanese · Italian bakery comfort",
+    rating: 4.9,
+    reviews: 146,
+    phone: "70 969 718",
+    email: null,
+    note: "Highest rating on the list; only a third-party hosted menu, no site."
+  },
+  {
+    name: "BABBALUCI",
+    city: "Beirut",
+    area: "Pasteur St, Beirut",
+    cuisine: "Contemporary Italian · sourdough pizza",
+    rating: 4.7,
+    reviews: 140,
+    phone: "03 977 735",
+    email: null,
+    note: "Facebook and Instagram only."
+  },
+  {
+    name: "TAJ Ehden",
+    city: "Ehden",
+    area: "Mist Hotel, Nabeh Mar Sarkis Rd, Ehden",
+    cuisine: "Lebanese · mezze & mashawi",
+    rating: 4.1,
+    reviews: 121,
+    phone: "79 111 551",
+    email: null,
+    note: "Valley views; guests book through the hotel."
+  },
+  {
+    name: "Marinella Trattoria",
+    city: "Beirut",
+    area: "Mar Mikhael, Beirut",
+    cuisine: "Italian trattoria · seasonal",
+    rating: 4.6,
+    reviews: 104,
+    phone: "03 559 987",
+    email: null,
+    note: "Instagram-first; no site since opening."
+  },
+  {
+    name: "Fakhreddine Breakfast",
+    city: "Baakleen",
+    area: "Baakleen, Chouf",
+    cuisine: "Lebanese breakfast · foul & fatteh",
+    rating: 4.6,
+    reviews: 19,
+    phone: "05 300 821",
+    email: null,
+    note: "Tiny review count but a Chouf institution — word of mouth only. Not the same brand as Kasr Fakhreddine."
+  }
+];
+
+const rowsEl = document.getElementById("rows");
+const cardsEl = document.getElementById("cards");
+const chipsEl = document.getElementById("chips");
+const qEl = document.getElementById("q");
+
+let activeCity = "All";
+
+function pillClass(r){
+  if (r >= 4.5) return "rating-pill";
+  if (r >= 4.0) return "rating-pill mid";
+  return "rating-pill low";
+}
+
+function telHref(p){
+  const digits = p.replace(/[^0-9]/g, "");
+  return "+961" + digits.replace(/^0/, "");
+}
+
+function searchable(r){
+  return [r.name, r.city, r.area, r.cuisine, r.note].join(" ").toLowerCase();
+}
+
+function visible(){
+  const q = qEl.value.trim().toLowerCase();
+  return RESTAURANTS
+    .filter(r => activeCity === "All" || r.city === activeCity)
+    .filter(r => !q || searchable(r).includes(q))
+    .sort((a, b) => b.reviews - a.reviews);
+}
+
+function renderChips(){
+  const cities = ["All"].concat([...new Set(RESTAURANTS.map(r => r.city))].sort());
+  chipsEl.innerHTML = cities.map(c =>
+    '<button class="chip" data-city="' + c + '" aria-pressed="' + (c === activeCity) + '">' + c + '</button>'
+  ).join("");
+}
+
+const STATUSES = ["New", "Contacted", "Replied", "Meeting set", "Won", "Lost"];
+const STATUS_STYLES = {
+  "New": "st-new",
+  "Contacted": "st-contacted",
+  "Replied": "st-replied",
+  "Meeting set": "st-meeting",
+  "Won": "st-won",
+  "Lost": "st-lost"
+};
+const STORE_KEY = "gmo-web-resto.pipeline.v1";
+
+RESTAURANTS.forEach((r, i) => { r.id = i; });
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadPipeline(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+let pipeline = loadPipeline();
+
+function entryFor(id){
+  const e = pipeline[id];
+  return e && typeof e === "object"
+    ? { status: STATUS_STYLES[e.status] ? e.status : "New", notes: typeof e.notes === "string" ? e.notes : "" }
+    : { status: "New", notes: "" };
+}
+
+function savePipeline(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(pipeline)); } catch (e) { /* storage unavailable: keep the session state */ }
+}
+
+function updateField(id, field, value){
+  const entry = entryFor(id);
+  entry[field] = value;
+  pipeline[id] = entry;
+  savePipeline();
+  if (field === "status") syncBadges();
+}
+
+function syncBadges(){
+  document.querySelectorAll("[data-badge]").forEach(b => {
+    const entry = entryFor(Number(b.dataset.badge));
+    b.textContent = entry.status;
+    b.className = "badge " + STATUS_STYLES[entry.status];
+  });
+}
+
+function statusOptions(current){
+  return STATUSES.map(s =>
+    '<option value="' + esc(s) + '"' + (s === current ? " selected" : "") + '>' + esc(s) + '</option>'
+  ).join("");
+}
+
+function statusBlock(r){
+  const entry = entryFor(r.id);
+  return '<span class="badge ' + STATUS_STYLES[entry.status] + '" data-badge="' + r.id + '">' + esc(entry.status) + '</span>' +
+    '<select class="status-select" data-status="' + r.id + '" aria-label="Outreach status for ' + esc(r.name) + '">' +
+      statusOptions(entry.status) +
+    '</select>' +
+    '<textarea class="notes-input" data-notes="' + r.id + '" rows="1" placeholder="Notes…" ' +
+      'aria-label="Outreach notes for ' + esc(r.name) + '">' + esc(entry.notes) + '</textarea>';
+}
+
+function render(){
+  const list = visible();
+
+  rowsEl.innerHTML = list.map(r => `
+    <tr>
+      <td>
+        <div class="name">${r.name}</div>
+        <div class="meta">${r.cuisine}</div>
+        <span class="no-site">No website</span>
+        <div class="note">${r.note}</div>
+      </td>
+      <td class="status-cell">${statusBlock(r)}</td>
+      <td class="score">
+        <span class="${pillClass(r.rating)}">${r.rating.toFixed(1)}</span>
+        <small>${r.reviews.toLocaleString("en-US")} reviews</small>
+      </td>
+      <td>${r.area}<div class="meta">${r.city}</div></td>
+      <td class="contact"><a href="tel:${telHref(r.phone)}">${r.phone}</a></td>
+      <td class="email">${r.email
+        ? `<a href="mailto:${r.email}">${r.email}</a>`
+        : '<span class="none">Not published</span>'}</td>
+    </tr>
+  `).join("");
+
+  cardsEl.innerHTML = list.map(r => `
+    <article class="card">
+      <div class="top">
+        <div>
+          <div class="name">${r.name}</div>
+          <div class="meta">${r.cuisine}</div>
+        </div>
+        <span class="${pillClass(r.rating)}">${r.rating.toFixed(1)}</span>
+      </div>
+      <div class="row"><span>Reviews</span><span>${r.reviews.toLocaleString("en-US")} · <span class="no-site">No website</span></span></div>
+      <div class="row"><span>Location</span><span style="text-align:right">${r.area}</span></div>
+      <div class="row"><span>Phone</span><span><a href="tel:${telHref(r.phone)}">${r.phone}</a></span></div>
+      <div class="row"><span>Email</span><span style="text-align:right">${r.email
+        ? `<a href="mailto:${r.email}">${r.email}</a>`
+        : '<span class="none">Not published</span>'}</span></div>
+      <div class="status-block">${statusBlock(r)}</div>
+      <div class="note">${r.note}</div>
+    </article>
+  `).join("");
+
+  document.getElementById("statEmail").textContent =
+    RESTAURANTS.filter(r => r.email).length;
+}
+
+document.addEventListener("change", e => {
+  const select = e.target.closest("select[data-status]");
+  if (!select) return;
+  updateField(Number(select.dataset.status), "status", select.value);
+});
+
+document.addEventListener("input", e => {
+  const field = e.target.closest("[data-notes]");
+  if (!field) return;
+  updateField(Number(field.dataset.notes), "notes", field.value);
+});
+
+chipsEl.addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  activeCity = btn.dataset.city;
+  renderChips();
+  render();
+});
+
+qEl.addEventListener("input", render);
+
+renderChips();
+render();
+</script>
+</body>
+</html>
