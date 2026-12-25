@@ -101,6 +101,7 @@
   .btn.call{background:#f2f0ea;border-color:#ded6c7;color:var(--ink)}
   .btn.primary{background:var(--cedar);border-color:var(--cedar);color:#fff}
   .btn.del{background:#fbe9e4;border-color:#f3d8d0;color:var(--terra)}
+  .btn.email{background:#e4eaf3;border-color:#d3deeb;color:#2f4f74}
   .last-contact{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
   .last-contact.has{color:var(--cedar);font-weight:600}
   .card .card-contact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
@@ -161,6 +162,31 @@
     display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
     background:#e4eaf3;color:#2f4f74;border-radius:4px;padding:3px 7px;font-weight:700;
   }
+  .btn.active{background:var(--cedar);border-color:var(--cedar);color:#fff}
+  .filter-panel{
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:6px 18px 14px;
+  }
+  .filter-panel[hidden]{display:none}
+  .filter-group{
+    display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  .filter-group:last-child{border-bottom:0;padding-bottom:0}
+  .filter-label{
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;min-width:104px;
+  }
+  .filter-summary{
+    flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;
+  }
+  .filter-summary[hidden]{display:none}
+  .summary-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .summary-chip{
+    font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;
+    background:#efe9dd;color:#6f675c;border:1px solid #e0d7c7;
+  }
+  .summary-reset{padding:4px 11px;font-size:12px}
   .card-tools{margin-top:12px}
   .dashboard{
     margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;
@@ -190,6 +216,47 @@
   .conv-step span{font-size:12px;color:var(--muted)}
   .conv-step small{font-size:11px;color:var(--cedar);font-weight:600}
   .conv-arrow{color:var(--muted);font-size:16px}
+  .contact .log-wrap{white-space:normal}
+  .log{margin-top:8px;font-size:12px}
+  .log summary{cursor:pointer;color:var(--cedar);font-weight:600;font-size:12px;list-style:none}
+  .log summary::-webkit-details-marker{display:none}
+  .log summary::before{content:"▸ ";display:inline-block}
+  .log[open] summary::before{content:"▾ "}
+  .log-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .log-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+  .log-head{display:flex;align-items:center;gap:8px}
+  .log-channel{
+    font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;
+    border-radius:999px;padding:2px 7px;background:#efe9dd;color:#6f675c;
+  }
+  .log-channel.log-email{background:#e4eaf3;color:#2f4f74}
+  .log-channel.log-whatsapp{background:#e7f5ec;color:#0f5132}
+  .log-when{color:var(--muted);font-size:11px}
+  .log-remove{
+    margin-left:auto;border:0;background:none;color:var(--muted);
+    font-size:16px;line-height:1;cursor:pointer;padding:0 3px;
+  }
+  .log-to{color:var(--muted);margin-top:5px;word-break:break-all}
+  .log-subject{color:var(--ink);font-weight:600;margin-top:4px;word-break:break-word}
+  .log-body{
+    margin-top:4px;white-space:pre-wrap;word-break:break-word;line-height:1.45;
+    max-height:170px;overflow:auto;color:var(--ink);unicode-bidi:plaintext;
+  }
+  .composer-backdrop{
+    position:fixed;inset:0;z-index:20;background:rgba(28,26,22,.45);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:24px 16px;overflow:auto;
+  }
+  .composer-backdrop[hidden]{display:none}
+  .composer{
+    width:min(580px,100%);background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(28,26,22,.3);
+  }
+  .composer h2{
+    font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 4px;font-weight:600;
+  }
+  .composer .field{margin-top:12px}
+  .composer textarea{min-height:210px;unicode-bidi:plaintext}
   footer{
     border-top:1px solid var(--line);padding:22px 20px 50px;color:var(--muted);font-size:13px;
   }
@@ -230,12 +297,33 @@
 <div class="controls">
   <div class="wrap">
     <input id="q" type="search" placeholder="Search name, area or cuisine…" aria-label="Search restaurants">
+    <button class="btn add-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel">Filters</button>
     <button class="btn add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addPanel">+ Add restaurant</button>
-    <div class="chips" id="chips"></div>
+    <div class="filter-summary" id="filterSummary" hidden></div>
   </div>
 </div>
 
 <main class="wrap">
+  <section class="filter-panel" id="filterPanel" hidden aria-label="Filters">
+    <div class="filter-group">
+      <span class="filter-label">City</span>
+      <div class="chips" id="cityChips"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Rating</span>
+      <div class="chips" id="ratingChips"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Review volume</span>
+      <div class="chips" id="reviewChips"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Contact</span>
+      <div class="chips">
+        <button class="chip" id="emailChip" type="button" data-filter-email="1" aria-pressed="false">Has email</button>
+      </div>
+    </div>
+  </section>
   <section class="dashboard" aria-label="Pipeline overview">
     <div class="dash-head">
       <h2>Pipeline</h2>
@@ -325,6 +413,32 @@
     </ul>
   </div>
 </footer>
+
+<div class="composer-backdrop" id="composerBackdrop" hidden>
+  <section class="composer" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+    <h2 id="composerTitle">Compose email</h2>
+    <p class="form-hint" id="composerHint"></p>
+    <form id="composerForm" novalidate>
+      <label class="field">
+        <span>To</span>
+        <input name="to" type="email" autocomplete="off" placeholder="name@example.com">
+      </label>
+      <label class="field">
+        <span>Subject</span>
+        <input name="subject" type="text" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Message</span>
+        <textarea name="body" rows="10"></textarea>
+      </label>
+      <p class="form-error" id="composerError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Open in mail app &amp; log</button>
+        <button type="button" class="btn" id="composerCancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+</div>
 
 <script>
 const RESTAURANTS = [
@@ -552,8 +666,14 @@ const RESTAURANTS = [
 
 const rowsEl = document.getElementById("rows");
 const cardsEl = document.getElementById("cards");
-const chipsEl = document.getElementById("chips");
 const qEl = document.getElementById("q");
+const filterPanel = document.getElementById("filterPanel");
+const filterToggle = document.getElementById("filterToggle");
+const filterSummary = document.getElementById("filterSummary");
+const cityChipsEl = document.getElementById("cityChips");
+const ratingChipsEl = document.getElementById("ratingChips");
+const reviewChipsEl = document.getElementById("reviewChips");
+const emailChipEl = document.getElementById("emailChip");
 const cityListEl = document.getElementById("cityList");
 const addPanel = document.getElementById("addPanel");
 const addForm = document.getElementById("addForm");
@@ -564,8 +684,31 @@ const dashTotal = document.getElementById("dashTotal");
 const dashEmail = document.getElementById("dashEmail");
 const dashStages = document.getElementById("dashStages");
 const dashConversion = document.getElementById("dashConversion");
+const composerBackdrop = document.getElementById("composerBackdrop");
+const composerTitle = document.getElementById("composerTitle");
+const composerHint = document.getElementById("composerHint");
+const composerForm = document.getElementById("composerForm");
+const composerError = document.getElementById("composerError");
+const composerCancel = document.getElementById("composerCancel");
 
-let activeCity = "All";
+const RATING_BANDS = [
+  { key: "45plus", label: "4.5+", test: r => r.rating != null && r.rating >= 4.5 },
+  { key: "40to44", label: "4.0–4.4", test: r => r.rating != null && r.rating >= 4.0 && r.rating < 4.5 },
+  { key: "below40", label: "Below 4.0", test: r => r.rating != null && r.rating < 4.0 }
+];
+
+const VOLUME_BANDS = [
+  { key: "1000plus", label: "1,000+", test: r => r.reviews >= 1000 },
+  { key: "250to999", label: "250–999", test: r => r.reviews >= 250 && r.reviews < 1000 },
+  { key: "under250", label: "Under 250", test: r => r.reviews < 250 }
+];
+
+const filters = {
+  cities: new Set(),
+  ratings: new Set(),
+  volumes: new Set(),
+  hasEmail: false
+};
 
 function pillClass(r){
   if (r >= 4.5) return "rating-pill";
@@ -586,10 +729,26 @@ function digitsIntl(p){
   return "961" + localDigits(p).replace(/^0/, "");
 }
 
+const RTL_START = "\u202B";
+const RTL_END = "\u202C";
+const MESSAGE_DIVIDER = "──────────";
+
+function rtlBlock(text){
+  return text.split("\n").map(line =>
+    line ? RTL_START + line + RTL_END : line
+  ).join("\n");
+}
+
+function bilingual(en, ar){
+  return "English:\n" + en +
+    "\n\n" + MESSAGE_DIVIDER + "\n\n" +
+    "العربية:\n" + rtlBlock(ar);
+}
+
 function openerText(name){
-  const ar = "مرحباً، معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم موقع إلكتروني بسيط للمطعم مع المنيو والأسعار.";
   const en = "Hello, this is GMO Web Resto. We came across " + name + " on Google and would like to offer you a simple website for the restaurant, with your menu and prices.";
-  return ar + "\n\n" + en;
+  const ar = "مرحباً، معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم موقع إلكتروني بسيط للمطعم مع المنيو والأسعار.";
+  return bilingual(en, ar);
 }
 
 function waLink(r){
@@ -597,13 +756,19 @@ function waLink(r){
 }
 
 function contactBlock(r){
-  if (!r.phone) return '<span class="none">No phone</span>';
-  return '<span class="num">' + esc(r.phone) + '</span>' +
-    '<div class="actions">' +
-      '<a class="btn call" href="tel:' + telHref(r.phone) + '" data-contact="' + r.id + '" data-channel="Call">Call</a>' +
-      '<a class="btn wa" href="' + waLink(r) + '" target="_blank" rel="noopener" data-contact="' + r.id + '" data-channel="WhatsApp">WhatsApp</a>' +
-    '</div>' +
-    '<div class="last-contact" data-last="' + r.id + '"></div>';
+  let html = r.phone
+    ? '<span class="num">' + esc(r.phone) + '</span>'
+    : '<span class="none">No phone</span>';
+  html += '<div class="actions">';
+  if (r.phone) {
+    html += '<a class="btn call" href="tel:' + telHref(r.phone) + '" data-contact="' + r.id + '" data-channel="Call">Call</a>';
+    html += '<a class="btn wa" href="' + waLink(r) + '" target="_blank" rel="noopener" data-contact="' + r.id + '" data-channel="WhatsApp">WhatsApp</a>';
+  }
+  html += '<button class="btn email" type="button" data-compose="' + r.id + '">Email</button>';
+  html += '</div>';
+  html += '<div class="last-contact" data-last="' + r.id + '"></div>';
+  html += '<div class="log-wrap" data-log="' + r.id + '"></div>';
+  return html;
 }
 
 function ratingPill(r){
@@ -616,37 +781,186 @@ function emailCell(r){
   return '<span class="none">' + (r.custom ? "None given" : "Not published") + '</span>';
 }
 
+function formatWhen(value){
+  const when = new Date(value);
+  return isNaN(when.getTime())
+    ? String(value || "")
+    : when.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 function contactLabel(entry){
   if (!entry.contactAt) return { text: "Not contacted yet", on: false };
-  const when = new Date(entry.contactAt);
-  const stamp = isNaN(when.getTime())
-    ? entry.contactAt
-    : when.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return {
-    text: "Last contact: " + stamp + (entry.contactChannel ? " · " + entry.contactChannel : ""),
+    text: "Last contact: " + formatWhen(entry.contactAt) + (entry.contactChannel ? " · " + entry.contactChannel : ""),
     on: true
   };
+}
+
+function emailSubject(name){
+  return "A website for " + name + " — GMO Web Resto";
+}
+
+function emailBody(name){
+  const en = "Hello " + name + ",\n\n" +
+    "This is GMO Web Resto. We came across " + name + " on Google and couldn't find a website for the restaurant, so we'd like to offer you a simple website with your menu and prices.\n\n" +
+    "If you're interested, reply to this email or give us a call.\n\n" +
+    "— GMO Web Resto";
+  const ar = "مرحباً " + name + "،\n\n" +
+    "معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل وما لقينا إله موقع إلكتروني، وحبّينا نعرض عليكم موقع بسيط للمطعم مع المنيو والأسعار.\n\n" +
+    "إذا حاببين، ردّوا على هالإيميل أو اتصلوا فينا ومنكمّل مع بعض.\n\n" +
+    "— GMO Web Resto";
+  return bilingual(en, ar);
+}
+
+function normalizeMessage(m){
+  if (!m || typeof m !== "object") return null;
+  if (typeof m.channel !== "string" || typeof m.at !== "string") return null;
+  return {
+    id: typeof m.id === "string" ? m.id : "m-" + Math.random().toString(36).slice(2, 9),
+    at: m.at,
+    channel: m.channel,
+    to: typeof m.to === "string" ? m.to : "",
+    subject: typeof m.subject === "string" ? m.subject : "",
+    body: typeof m.body === "string" ? m.body : ""
+  };
+}
+
+function pushMessage(entry, msg){
+  entry.messages = Array.isArray(entry.messages) ? entry.messages : [];
+  entry.messages.push({
+    id: "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
+    at: new Date().toISOString(),
+    channel: msg.channel || "",
+    to: msg.to || "",
+    subject: msg.subject || "",
+    body: msg.body || ""
+  });
+}
+
+function logHtml(messages){
+  const items = messages.slice().reverse().map(m =>
+    '<li class="log-item">' +
+      '<div class="log-head">' +
+        '<span class="log-channel log-' + esc(String(m.channel).toLowerCase()) + '">' + esc(m.channel) + '</span>' +
+        '<span class="log-when">' + esc(formatWhen(m.at)) + '</span>' +
+        '<button class="log-remove" type="button" data-remove-msg="' + esc(m.id) + '" aria-label="Remove logged message">×</button>' +
+      '</div>' +
+      (m.to ? '<div class="log-to">To: ' + esc(m.to) + '</div>' : "") +
+      (m.subject ? '<div class="log-subject">' + esc(m.subject) + '</div>' : "") +
+      (m.body ? '<div class="log-body">' + esc(m.body) + '</div>' : "") +
+    '</li>'
+  ).join("");
+  return '<details class="log"><summary>Sent (' + messages.length + ')</summary>' +
+    '<ul class="log-list">' + items + '</ul></details>';
+}
+
+function syncLogs(){
+  document.querySelectorAll("[data-log]").forEach(el => {
+    const messages = entryFor(Number(el.dataset.log)).messages;
+    el.innerHTML = messages.length ? logHtml(messages) : "";
+  });
 }
 
 function searchable(r){
   return [r.name, r.city, r.area, r.cuisine, r.note].join(" ").toLowerCase();
 }
 
+function ratingBandOf(r){
+  const band = RATING_BANDS.find(b => b.test(r));
+  return band ? band.key : null;
+}
+
+function volumeBandOf(r){
+  const band = VOLUME_BANDS.find(b => b.test(r));
+  return band ? band.key : null;
+}
+
+function matchesFilters(r){
+  if (filters.cities.size && !filters.cities.has(r.city)) return false;
+  if (filters.ratings.size && !filters.ratings.has(ratingBandOf(r))) return false;
+  if (filters.volumes.size && !filters.volumes.has(volumeBandOf(r))) return false;
+  if (filters.hasEmail && !r.email) return false;
+  return true;
+}
+
 function visible(){
   const q = qEl.value.trim().toLowerCase();
   return RESTAURANTS
-    .filter(r => activeCity === "All" || r.city === activeCity)
+    .filter(matchesFilters)
     .filter(r => !q || searchable(r).includes(q))
     .sort((a, b) => b.reviews - a.reviews);
 }
 
-function renderChips(){
-  const cities = ["All"].concat([...new Set(RESTAURANTS.map(r => r.city))].sort());
-  chipsEl.innerHTML = cities.map(c =>
-    '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (c === activeCity) + '">' + esc(c) + '</button>'
+function activeFilterCount(){
+  return filters.cities.size + filters.ratings.size + filters.volumes.size + (filters.hasEmail ? 1 : 0);
+}
+
+function renderFilterSummary(){
+  const count = activeFilterCount();
+  filterToggle.textContent = count ? "Filters (" + count + ")" : "Filters";
+  filterToggle.classList.toggle("active", count > 0);
+
+  if (!count) {
+    filterSummary.hidden = true;
+    filterSummary.innerHTML = "";
+    return;
+  }
+
+  const parts = [];
+  if (filters.cities.size) {
+    parts.push("Cities: " + [...filters.cities].sort().join(", "));
+  }
+  if (filters.ratings.size) {
+    parts.push("Rating: " + RATING_BANDS.filter(b => filters.ratings.has(b.key)).map(b => b.label).join(", "));
+  }
+  if (filters.volumes.size) {
+    parts.push("Reviews: " + VOLUME_BANDS.filter(b => filters.volumes.has(b.key)).map(b => b.label).join(", "));
+  }
+  if (filters.hasEmail) parts.push("Has email");
+
+  filterSummary.hidden = false;
+  filterSummary.innerHTML =
+    '<span class="summary-label">Filtered by</span>' +
+    parts.map(p => '<span class="summary-chip">' + esc(p) + '</span>').join("") +
+    '<button class="btn summary-reset" type="button" id="resetFilters">Reset</button>';
+}
+
+function renderFilterUI(){
+  const cities = [...new Set(RESTAURANTS.map(r => r.city))].sort();
+  [...filters.cities].forEach(c => { if (!cities.includes(c)) filters.cities.delete(c); });
+
+  cityChipsEl.innerHTML = cities.map(c =>
+    '<button class="chip" type="button" data-filter-city="' + esc(c) + '" aria-pressed="' + filters.cities.has(c) + '">' + esc(c) + '</button>'
   ).join("");
-  cityListEl.innerHTML = cities.filter(c => c !== "All")
+
+  ratingChipsEl.innerHTML = RATING_BANDS.map(b =>
+    '<button class="chip" type="button" data-filter-rating="' + b.key + '" aria-pressed="' + filters.ratings.has(b.key) + '">' + esc(b.label) + '</button>'
+  ).join("");
+
+  reviewChipsEl.innerHTML = VOLUME_BANDS.map(b =>
+    '<button class="chip" type="button" data-filter-volume="' + b.key + '" aria-pressed="' + filters.volumes.has(b.key) + '">' + esc(b.label) + '</button>'
+  ).join("");
+
+  emailChipEl.setAttribute("aria-pressed", String(filters.hasEmail));
+
+  cityListEl.innerHTML = cities
     .map(c => '<option value="' + esc(c) + '"></option>').join("");
+
+  renderFilterSummary();
+}
+
+function toggleFilterSet(set, value){
+  if (set.has(value)) set.delete(value);
+  else set.add(value);
+}
+
+function resetFilters(){
+  filters.cities.clear();
+  filters.ratings.clear();
+  filters.volumes.clear();
+  filters.hasEmail = false;
+  renderFilterUI();
+  render();
 }
 
 const STATUSES = ["New", "Contacted", "Replied", "Meeting set", "Won", "Lost"];
@@ -744,14 +1058,14 @@ let pipeline = loadPipeline();
 
 function entryFor(id){
   const e = pipeline[id];
-  return e && typeof e === "object"
-    ? {
-        status: STATUS_STYLES[e.status] ? e.status : "New",
-        notes: typeof e.notes === "string" ? e.notes : "",
-        contactAt: typeof e.contactAt === "string" ? e.contactAt : null,
-        contactChannel: typeof e.contactChannel === "string" ? e.contactChannel : ""
-      }
-    : { status: "New", notes: "", contactAt: null, contactChannel: "" };
+  const src = e && typeof e === "object" ? e : {};
+  return {
+    status: STATUS_STYLES[src.status] ? src.status : "New",
+    notes: typeof src.notes === "string" ? src.notes : "",
+    contactAt: typeof src.contactAt === "string" ? src.contactAt : null,
+    contactChannel: typeof src.contactChannel === "string" ? src.contactChannel : "",
+    messages: Array.isArray(src.messages) ? src.messages.map(normalizeMessage).filter(Boolean) : []
+  };
 }
 
 function savePipeline(){
@@ -778,9 +1092,22 @@ function recordContact(id, channel){
   const entry = entryFor(id);
   entry.contactAt = new Date().toISOString();
   entry.contactChannel = channel || "";
+  if (channel === "WhatsApp") {
+    const r = RESTAURANTS.find(x => x.id === id);
+    if (r) pushMessage(entry, { channel: "WhatsApp", to: r.phone, body: openerText(r.name) });
+  }
   pipeline[id] = entry;
   savePipeline();
   syncContactStamps();
+  syncLogs();
+}
+
+function removeMessage(restaurantId, messageId){
+  const entry = entryFor(restaurantId);
+  entry.messages = entry.messages.filter(m => m.id !== messageId);
+  pipeline[restaurantId] = entry;
+  savePipeline();
+  syncLogs();
 }
 
 function syncContactStamps(){
@@ -903,12 +1230,24 @@ function render(){
 
   renderDashboard();
   syncContactStamps();
+  syncLogs();
 }
 
 document.addEventListener("click", e => {
   const btn = e.target.closest("a[data-contact]");
   if (btn) {
     recordContact(Number(btn.dataset.contact), btn.dataset.channel);
+    return;
+  }
+  const compose = e.target.closest("[data-compose]");
+  if (compose) {
+    openComposer(Number(compose.dataset.compose));
+    return;
+  }
+  const remove = e.target.closest("[data-remove-msg]");
+  if (remove) {
+    const wrap = remove.closest("[data-log]");
+    if (wrap) removeMessage(Number(wrap.dataset.log), remove.dataset.removeMsg);
     return;
   }
   const del = e.target.closest("[data-delete]");
@@ -928,12 +1267,32 @@ document.addEventListener("input", e => {
   updateField(Number(field.dataset.notes), "notes", field.value);
 });
 
-chipsEl.addEventListener("click", e => {
+filterToggle.addEventListener("click", () => {
+  const opening = filterPanel.hidden;
+  filterPanel.hidden = !opening;
+  filterToggle.setAttribute("aria-expanded", String(opening));
+});
+
+filterPanel.addEventListener("click", e => {
   const btn = e.target.closest(".chip");
   if (!btn) return;
-  activeCity = btn.dataset.city;
-  renderChips();
+  if (btn.dataset.filterCity !== undefined) {
+    toggleFilterSet(filters.cities, btn.dataset.filterCity);
+  } else if (btn.dataset.filterRating !== undefined) {
+    toggleFilterSet(filters.ratings, btn.dataset.filterRating);
+  } else if (btn.dataset.filterVolume !== undefined) {
+    toggleFilterSet(filters.volumes, btn.dataset.filterVolume);
+  } else if (btn.dataset.filterEmail !== undefined) {
+    filters.hasEmail = !filters.hasEmail;
+  } else {
+    return;
+  }
+  renderFilterUI();
   render();
+});
+
+filterSummary.addEventListener("click", e => {
+  if (e.target.closest("#resetFilters")) resetFilters();
 });
 
 qEl.addEventListener("input", render);
@@ -948,8 +1307,7 @@ function deleteCustom(id){
   delete pipeline[id];
   saveCustom();
   savePipeline();
-  if (activeCity !== "All" && !RESTAURANTS.some(x => x.city === activeCity)) activeCity = "All";
-  renderChips();
+  renderFilterUI();
   render();
 }
 
@@ -1022,13 +1380,83 @@ addForm.addEventListener("submit", e => {
   saveCustom();
   addForm.reset();
   closeAddPanel();
-  activeCity = "All";
+  filters.cities.clear();
+  filters.ratings.clear();
+  filters.volumes.clear();
+  filters.hasEmail = false;
   qEl.value = "";
-  renderChips();
+  renderFilterUI();
   render();
 });
 
-renderChips();
+let composeId = null;
+
+function composerFail(message, field){
+  composerError.textContent = message;
+  composerError.hidden = false;
+  if (field && field.focus) field.focus();
+}
+
+function openComposer(id){
+  const r = RESTAURANTS.find(x => x.id === id);
+  if (!r) return;
+  composeId = id;
+  const f = composerForm.elements;
+  composerTitle.textContent = "Email — " + r.name;
+  composerHint.textContent = r.email
+    ? "Opens your mail app with this message, then logs it to this lead."
+    : "No email on file for this lead — type an address to send to.";
+  f["to"].value = r.email || "";
+  f["subject"].value = emailSubject(r.name);
+  f["body"].value = emailBody(r.name);
+  composerError.hidden = true;
+  composerBackdrop.hidden = false;
+  if (r.email) f["body"].focus();
+  else f["to"].focus();
+}
+
+function closeComposer(){
+  composerBackdrop.hidden = true;
+  composeId = null;
+  composerError.hidden = true;
+}
+
+composerCancel.addEventListener("click", closeComposer);
+
+composerBackdrop.addEventListener("click", e => {
+  if (e.target === composerBackdrop) closeComposer();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !composerBackdrop.hidden) closeComposer();
+});
+
+composerForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = composerForm.elements;
+  const to = f["to"].value.trim();
+  if (!to) return composerFail("Add a recipient address.", f["to"]);
+  const r = RESTAURANTS.find(x => x.id === composeId);
+  if (!r) return;
+
+  const subject = f["subject"].value.trim();
+  const body = f["body"].value.trim();
+  const entry = entryFor(r.id);
+  entry.contactAt = new Date().toISOString();
+  entry.contactChannel = "Email";
+  pushMessage(entry, { channel: "Email", to: to, subject: subject, body: body });
+  pipeline[r.id] = entry;
+  savePipeline();
+  closeComposer();
+  syncContactStamps();
+  syncLogs();
+
+  window.location.href = "mailto:" + encodeURI(to) +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+});
+
+renderFilterUI();
 render();
 </script>
 </body>
