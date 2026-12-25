@@ -86,8 +86,24 @@
     background:#fbe9e4;color:var(--terra);border-radius:4px;padding:3px 7px;font-weight:700;
   }
   .contact{font-size:14px;white-space:nowrap}
+  .contact .num{display:block;font-weight:600}
   .contact a{text-decoration:none}
   .contact a:hover{text-decoration:underline}
+  .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;
+    padding:6px 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);text-decoration:none;white-space:nowrap;
+    font-family:inherit;cursor:pointer;
+  }
+  .btn:hover{filter:brightness(.97)}
+  .btn.wa{background:#e7f5ec;border-color:#cfe6d7;color:#0f5132}
+  .btn.call{background:#f2f0ea;border-color:#ded6c7;color:var(--ink)}
+  .btn.primary{background:var(--cedar);border-color:var(--cedar);color:#fff}
+  .btn.del{background:#fbe9e4;border-color:#f3d8d0;color:var(--terra)}
+  .last-contact{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
+  .last-contact.has{color:var(--cedar);font-weight:600}
+  .card .card-contact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .email{font-size:13px;word-break:break-all}
   .none{color:#a49b8d;font-size:13px;font-style:italic}
   .note{font-size:12px;color:var(--muted);margin-top:6px;max-width:34ch}
@@ -116,6 +132,64 @@
   }
   .notes-input::placeholder{color:#a49b8d}
   .status-select:focus,.notes-input:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
+  .add-toggle{flex:0 0 auto;padding:9px 14px;font-size:14px}
+  .add-panel{
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:18px;
+  }
+  .add-panel[hidden]{display:none}
+  .add-panel h2{
+    font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 4px;font-weight:600;
+  }
+  .form-hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field > span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .field input,.field textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;font:inherit;font-size:14px;color:var(--ink);
+  }
+  .field textarea{resize:vertical;min-height:58px}
+  .field input:focus,.field textarea:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
+  .field-wide{grid-column:1 / -1}
+  .form-error{margin:12px 0 0;font-size:13px;color:var(--terra);font-weight:600}
+  .form-error[hidden]{display:none}
+  .form-actions{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .form-actions .btn{padding:9px 16px;font-size:13.5px}
+  .row-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .tag-added{
+    display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    background:#e4eaf3;color:#2f4f74;border-radius:4px;padding:3px 7px;font-weight:700;
+  }
+  .card-tools{margin-top:12px}
+  .dashboard{
+    margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,#fffdf8,#f7f2e8);
+  }
+  .dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .dashboard h2{
+    font-family:Georgia,"Times New Roman",serif;font-size:18px;margin:0;font-weight:600;
+  }
+  .dash-figures{display:flex;gap:26px;flex-wrap:wrap}
+  .dash-figure b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.1;font-weight:600}
+  .dash-figure span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .dash-stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}
+  .dash-stage{
+    border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+    display:flex;flex-direction:column;gap:2px;min-width:0;
+  }
+  .dash-stage b{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;font-weight:600}
+  .dash-stage span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+  .conv{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  }
+  .conv-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .conv-step{display:flex;flex-direction:column;line-height:1.2}
+  .conv-step b{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:600}
+  .conv-step span{font-size:12px;color:var(--muted)}
+  .conv-step small{font-size:11px;color:var(--cedar);font-weight:600}
+  .conv-arrow{color:var(--muted);font-size:16px}
   footer{
     border-top:1px solid var(--line);padding:22px 20px 50px;color:var(--muted);font-size:13px;
   }
@@ -132,6 +206,8 @@
     .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
     .card .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:8px}
     .card .row span:first-child{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+    .form-grid{grid-template-columns:1fr}
+    .dash-stages{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
 </style>
 </head>
@@ -143,8 +219,8 @@
     <h1>Lebanese restaurants with no website</h1>
     <p class="sub">Twenty well-rated, high-volume restaurants across Lebanon whose Google Business Profile has no website attached. Each one is a website build waiting to happen — contact details are below. <a href="menus.html">See what each kitchen actually serves →</a></p>
     <div class="stats">
-      <div class="stat"><b>20</b>restaurants</div>
-      <div class="stat"><b>8</b>cities &amp; towns</div>
+      <div class="stat"><b id="statCount">20</b>restaurants</div>
+      <div class="stat"><b id="statCities">8</b>cities &amp; towns</div>
       <div class="stat"><b id="statEmail">6</b>with a public email</div>
       <div class="stat"><b>0</b>with a website</div>
     </div>
@@ -154,11 +230,73 @@
 <div class="controls">
   <div class="wrap">
     <input id="q" type="search" placeholder="Search name, area or cuisine…" aria-label="Search restaurants">
+    <button class="btn add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addPanel">+ Add restaurant</button>
     <div class="chips" id="chips"></div>
   </div>
 </div>
 
 <main class="wrap">
+  <section class="dashboard" aria-label="Pipeline overview">
+    <div class="dash-head">
+      <h2>Pipeline</h2>
+      <div class="dash-figures">
+        <div class="dash-figure"><b id="dashTotal">20</b><span>Total prospects</span></div>
+        <div class="dash-figure"><b id="dashEmail">6</b><span>With a published email</span></div>
+      </div>
+    </div>
+    <div class="dash-stages" id="dashStages"></div>
+    <div class="conv" id="dashConversion"></div>
+  </section>
+  <section class="add-panel" id="addPanel" hidden aria-label="Add a restaurant">
+    <form id="addForm" novalidate>
+      <h2>Add a restaurant</h2>
+      <p class="form-hint">Saved in this browser alongside the outreach pipeline. Only the name is required.</p>
+      <div class="form-grid">
+        <label class="field">
+          <span>Name</span>
+          <input name="name" type="text" autocomplete="off" placeholder="e.g. Beit Kamil">
+        </label>
+        <label class="field">
+          <span>City</span>
+          <input name="city" type="text" list="cityList" autocomplete="off" placeholder="Beirut">
+        </label>
+        <label class="field">
+          <span>Area</span>
+          <input name="area" type="text" autocomplete="off" placeholder="Street, neighbourhood">
+        </label>
+        <label class="field">
+          <span>Cuisine</span>
+          <input name="cuisine" type="text" autocomplete="off" placeholder="Lebanese · grills">
+        </label>
+        <label class="field">
+          <span>Rating</span>
+          <input name="rating" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="4.5">
+        </label>
+        <label class="field">
+          <span>Review count</span>
+          <input name="reviews" type="number" inputmode="numeric" min="0" step="1" placeholder="320">
+        </label>
+        <label class="field">
+          <span>Phone</span>
+          <input name="phone" type="tel" autocomplete="off" placeholder="03 123 456">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="off" placeholder="name@example.com">
+        </label>
+        <label class="field field-wide">
+          <span>Notes</span>
+          <textarea name="note" rows="2" placeholder="Anything worth remembering before contact"></textarea>
+        </label>
+      </div>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Add to list</button>
+        <button type="button" class="btn" id="addCancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+  <datalist id="cityList"></datalist>
   <table id="table">
     <thead>
       <tr>
@@ -416,6 +554,16 @@ const rowsEl = document.getElementById("rows");
 const cardsEl = document.getElementById("cards");
 const chipsEl = document.getElementById("chips");
 const qEl = document.getElementById("q");
+const cityListEl = document.getElementById("cityList");
+const addPanel = document.getElementById("addPanel");
+const addForm = document.getElementById("addForm");
+const addToggle = document.getElementById("addToggle");
+const addCancel = document.getElementById("addCancel");
+const formError = document.getElementById("formError");
+const dashTotal = document.getElementById("dashTotal");
+const dashEmail = document.getElementById("dashEmail");
+const dashStages = document.getElementById("dashStages");
+const dashConversion = document.getElementById("dashConversion");
 
 let activeCity = "All";
 
@@ -425,9 +573,59 @@ function pillClass(r){
   return "rating-pill low";
 }
 
+function localDigits(p){
+  const digits = String(p || "").replace(/[^0-9]/g, "");
+  return digits.indexOf("961") === 0 ? digits.slice(3) : digits;
+}
+
 function telHref(p){
-  const digits = p.replace(/[^0-9]/g, "");
-  return "+961" + digits.replace(/^0/, "");
+  return "+961" + localDigits(p).replace(/^0/, "");
+}
+
+function digitsIntl(p){
+  return "961" + localDigits(p).replace(/^0/, "");
+}
+
+function openerText(name){
+  const ar = "مرحباً، معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم موقع إلكتروني بسيط للمطعم مع المنيو والأسعار.";
+  const en = "Hello, this is GMO Web Resto. We came across " + name + " on Google and would like to offer you a simple website for the restaurant, with your menu and prices.";
+  return ar + "\n\n" + en;
+}
+
+function waLink(r){
+  return "https://wa.me/" + digitsIntl(r.phone) + "?text=" + encodeURIComponent(openerText(r.name));
+}
+
+function contactBlock(r){
+  if (!r.phone) return '<span class="none">No phone</span>';
+  return '<span class="num">' + esc(r.phone) + '</span>' +
+    '<div class="actions">' +
+      '<a class="btn call" href="tel:' + telHref(r.phone) + '" data-contact="' + r.id + '" data-channel="Call">Call</a>' +
+      '<a class="btn wa" href="' + waLink(r) + '" target="_blank" rel="noopener" data-contact="' + r.id + '" data-channel="WhatsApp">WhatsApp</a>' +
+    '</div>' +
+    '<div class="last-contact" data-last="' + r.id + '"></div>';
+}
+
+function ratingPill(r){
+  if (r.rating == null) return '<span class="none">Unrated</span>';
+  return '<span class="' + pillClass(r.rating) + '">' + r.rating.toFixed(1) + '</span>';
+}
+
+function emailCell(r){
+  if (r.email) return '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>';
+  return '<span class="none">' + (r.custom ? "None given" : "Not published") + '</span>';
+}
+
+function contactLabel(entry){
+  if (!entry.contactAt) return { text: "Not contacted yet", on: false };
+  const when = new Date(entry.contactAt);
+  const stamp = isNaN(when.getTime())
+    ? entry.contactAt
+    : when.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return {
+    text: "Last contact: " + stamp + (entry.contactChannel ? " · " + entry.contactChannel : ""),
+    on: true
+  };
 }
 
 function searchable(r){
@@ -445,8 +643,10 @@ function visible(){
 function renderChips(){
   const cities = ["All"].concat([...new Set(RESTAURANTS.map(r => r.city))].sort());
   chipsEl.innerHTML = cities.map(c =>
-    '<button class="chip" data-city="' + c + '" aria-pressed="' + (c === activeCity) + '">' + c + '</button>'
+    '<button class="chip" data-city="' + esc(c) + '" aria-pressed="' + (c === activeCity) + '">' + esc(c) + '</button>'
   ).join("");
+  cityListEl.innerHTML = cities.filter(c => c !== "All")
+    .map(c => '<option value="' + esc(c) + '"></option>').join("");
 }
 
 const STATUSES = ["New", "Contacted", "Replied", "Meeting set", "Won", "Lost"];
@@ -459,8 +659,70 @@ const STATUS_STYLES = {
   "Lost": "st-lost"
 };
 const STORE_KEY = "gmo-web-resto.pipeline.v1";
+const CUSTOM_KEY = "gmo-web-resto.custom.v1";
 
 RESTAURANTS.forEach((r, i) => { r.id = i; });
+
+function cleanText(v){
+  return typeof v === "string" ? v.trim() : "";
+}
+
+function normalizeCustom(item, id){
+  const ratingNum = item.rating === null || item.rating === undefined || item.rating === ""
+    ? NaN
+    : Number(item.rating);
+  const reviewsNum = Number(item.reviews);
+  return {
+    id: id,
+    custom: true,
+    name: cleanText(item.name),
+    city: cleanText(item.city) || "Other",
+    area: cleanText(item.area),
+    cuisine: cleanText(item.cuisine),
+    rating: Number.isFinite(ratingNum) ? Math.min(5, Math.max(0, ratingNum)) : null,
+    reviews: Number.isFinite(reviewsNum) && reviewsNum > 0 ? Math.round(reviewsNum) : 0,
+    phone: cleanText(item.phone),
+    email: cleanText(item.email) || null,
+    note: cleanText(item.note)
+  };
+}
+
+function loadCustom(){
+  try {
+    const raw = localStorage.getItem(CUSTOM_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    const used = new Set(RESTAURANTS.map(r => r.id));
+    let auto = 1000;
+    const out = [];
+    parsed.forEach(item => {
+      if (!item || typeof item !== "object" || !cleanText(item.name)) return;
+      let id = Number(item.id);
+      if (!Number.isInteger(id) || id < 1000 || used.has(id)) {
+        while (used.has(auto)) auto++;
+        id = auto++;
+      }
+      used.add(id);
+      out.push(normalizeCustom(item, id));
+    });
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
+
+let custom = loadCustom();
+custom.forEach(c => RESTAURANTS.push(c));
+
+function saveCustom(){
+  try {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom));
+  } catch (e) { /* storage unavailable: keep the session state */ }
+}
+
+function nextCustomId(){
+  return custom.reduce((max, c) => Math.max(max, c.id), 999) + 1;
+}
 
 function esc(s){
   return String(s == null ? "" : s)
@@ -483,8 +745,13 @@ let pipeline = loadPipeline();
 function entryFor(id){
   const e = pipeline[id];
   return e && typeof e === "object"
-    ? { status: STATUS_STYLES[e.status] ? e.status : "New", notes: typeof e.notes === "string" ? e.notes : "" }
-    : { status: "New", notes: "" };
+    ? {
+        status: STATUS_STYLES[e.status] ? e.status : "New",
+        notes: typeof e.notes === "string" ? e.notes : "",
+        contactAt: typeof e.contactAt === "string" ? e.contactAt : null,
+        contactChannel: typeof e.contactChannel === "string" ? e.contactChannel : ""
+      }
+    : { status: "New", notes: "", contactAt: null, contactChannel: "" };
 }
 
 function savePipeline(){
@@ -496,7 +763,7 @@ function updateField(id, field, value){
   entry[field] = value;
   pipeline[id] = entry;
   savePipeline();
-  if (field === "status") syncBadges();
+  if (field === "status") { syncBadges(); renderDashboard(); }
 }
 
 function syncBadges(){
@@ -504,6 +771,23 @@ function syncBadges(){
     const entry = entryFor(Number(b.dataset.badge));
     b.textContent = entry.status;
     b.className = "badge " + STATUS_STYLES[entry.status];
+  });
+}
+
+function recordContact(id, channel){
+  const entry = entryFor(id);
+  entry.contactAt = new Date().toISOString();
+  entry.contactChannel = channel || "";
+  pipeline[id] = entry;
+  savePipeline();
+  syncContactStamps();
+}
+
+function syncContactStamps(){
+  document.querySelectorAll("[data-last]").forEach(el => {
+    const label = contactLabel(entryFor(Number(el.dataset.last)));
+    el.textContent = label.text;
+    el.classList.toggle("has", label.on);
   });
 }
 
@@ -523,27 +807,73 @@ function statusBlock(r){
       'aria-label="Outreach notes for ' + esc(r.name) + '">' + esc(entry.notes) + '</textarea>';
 }
 
+function stageCounts(){
+  const counts = {};
+  STATUSES.forEach(s => { counts[s] = 0; });
+  RESTAURANTS.forEach(r => {
+    const status = entryFor(r.id).status;
+    if (counts[status] === undefined) counts[status] = 0;
+    counts[status]++;
+  });
+  return counts;
+}
+
+function pct(part, whole){
+  return whole > 0 ? Math.round((part / whole) * 100) + "%" : "—";
+}
+
+function renderDashboard(){
+  const counts = stageCounts();
+  const total = RESTAURANTS.length;
+
+  dashTotal.textContent = total;
+  dashEmail.textContent = RESTAURANTS.filter(r => r.email).length;
+
+  dashStages.innerHTML = STATUSES.map(s =>
+    '<div class="dash-stage ' + STATUS_STYLES[s] + '">' +
+      '<b>' + counts[s] + '</b>' +
+      '<span>' + esc(s) + '</span>' +
+    '</div>'
+  ).join("");
+
+  const contacted = counts["Contacted"];
+  const replied = counts["Replied"];
+  const won = counts["Won"];
+
+  dashConversion.innerHTML =
+    '<span class="conv-label">Conversion</span>' +
+    '<div class="conv-step"><b>' + contacted + '</b><span>Contacted</span></div>' +
+    '<span class="conv-arrow" aria-hidden="true">→</span>' +
+    '<div class="conv-step"><b>' + replied + '</b><span>Replied</span>' +
+      '<small>' + (contacted ? pct(replied, contacted) + " of contacted" : "—") + '</small></div>' +
+    '<span class="conv-arrow" aria-hidden="true">→</span>' +
+    '<div class="conv-step"><b>' + won + '</b><span>Won</span>' +
+      '<small>' + (replied ? pct(won, replied) + " of replied" : "—") + '</small></div>';
+}
+
 function render(){
   const list = visible();
 
   rowsEl.innerHTML = list.map(r => `
     <tr>
       <td>
-        <div class="name">${r.name}</div>
-        <div class="meta">${r.cuisine}</div>
-        <span class="no-site">No website</span>
-        <div class="note">${r.note}</div>
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta">${esc(r.cuisine)}</div>
+        <div class="row-tools">
+          <span class="no-site">No website</span>
+          ${r.custom ? '<span class="tag-added">Added by hand</span>' : ""}
+          ${r.custom ? `<button class="btn del" data-delete="${r.id}">Delete</button>` : ""}
+        </div>
+        ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
       </td>
       <td class="status-cell">${statusBlock(r)}</td>
       <td class="score">
-        <span class="${pillClass(r.rating)}">${r.rating.toFixed(1)}</span>
+        ${ratingPill(r)}
         <small>${r.reviews.toLocaleString("en-US")} reviews</small>
       </td>
-      <td>${r.area}<div class="meta">${r.city}</div></td>
-      <td class="contact"><a href="tel:${telHref(r.phone)}">${r.phone}</a></td>
-      <td class="email">${r.email
-        ? `<a href="mailto:${r.email}">${r.email}</a>`
-        : '<span class="none">Not published</span>'}</td>
+      <td>${esc(r.area)}<div class="meta">${esc(r.city)}</div></td>
+      <td class="contact">${contactBlock(r)}</td>
+      <td class="email">${emailCell(r)}</td>
     </tr>
   `).join("");
 
@@ -551,25 +881,40 @@ function render(){
     <article class="card">
       <div class="top">
         <div>
-          <div class="name">${r.name}</div>
-          <div class="meta">${r.cuisine}</div>
+          <div class="name">${esc(r.name)}</div>
+          <div class="meta">${esc(r.cuisine)}</div>
         </div>
-        <span class="${pillClass(r.rating)}">${r.rating.toFixed(1)}</span>
+        ${ratingPill(r)}
       </div>
       <div class="row"><span>Reviews</span><span>${r.reviews.toLocaleString("en-US")} · <span class="no-site">No website</span></span></div>
-      <div class="row"><span>Location</span><span style="text-align:right">${r.area}</span></div>
-      <div class="row"><span>Phone</span><span><a href="tel:${telHref(r.phone)}">${r.phone}</a></span></div>
-      <div class="row"><span>Email</span><span style="text-align:right">${r.email
-        ? `<a href="mailto:${r.email}">${r.email}</a>`
-        : '<span class="none">Not published</span>'}</span></div>
+      <div class="row"><span>Location</span><span style="text-align:right">${esc(r.area || r.city)}</span></div>
+      <div class="contact card-contact">${contactBlock(r)}</div>
+      <div class="row"><span>Email</span><span style="text-align:right">${emailCell(r)}</span></div>
       <div class="status-block">${statusBlock(r)}</div>
-      <div class="note">${r.note}</div>
+      ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
+      ${r.custom ? `<div class="card-tools"><button class="btn del" data-delete="${r.id}">Delete restaurant</button></div>` : ""}
     </article>
   `).join("");
 
+  document.getElementById("statCount").textContent = RESTAURANTS.length;
+  document.getElementById("statCities").textContent = new Set(RESTAURANTS.map(r => r.city)).size;
   document.getElementById("statEmail").textContent =
     RESTAURANTS.filter(r => r.email).length;
+
+  renderDashboard();
+  syncContactStamps();
 }
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("a[data-contact]");
+  if (btn) {
+    recordContact(Number(btn.dataset.contact), btn.dataset.channel);
+    return;
+  }
+  const del = e.target.closest("[data-delete]");
+  if (!del) return;
+  deleteCustom(Number(del.dataset.delete));
+});
 
 document.addEventListener("change", e => {
   const select = e.target.closest("select[data-status]");
@@ -592,6 +937,96 @@ chipsEl.addEventListener("click", e => {
 });
 
 qEl.addEventListener("input", render);
+
+function deleteCustom(id){
+  const r = RESTAURANTS.find(x => x.id === id);
+  if (!r || !r.custom) return;
+  if (!window.confirm("Delete " + r.name + " from the list?")) return;
+  custom = custom.filter(c => c.id !== id);
+  const at = RESTAURANTS.indexOf(r);
+  if (at >= 0) RESTAURANTS.splice(at, 1);
+  delete pipeline[id];
+  saveCustom();
+  savePipeline();
+  if (activeCity !== "All" && !RESTAURANTS.some(x => x.city === activeCity)) activeCity = "All";
+  renderChips();
+  render();
+}
+
+function closeAddPanel(){
+  addPanel.hidden = true;
+  addToggle.setAttribute("aria-expanded", "false");
+  formError.hidden = true;
+}
+
+function formFail(message, field){
+  formError.textContent = message;
+  formError.hidden = false;
+  if (field && field.focus) field.focus();
+}
+
+addToggle.addEventListener("click", () => {
+  if (!addPanel.hidden) {
+    closeAddPanel();
+    return;
+  }
+  addPanel.hidden = false;
+  addToggle.setAttribute("aria-expanded", "true");
+  addForm.elements["name"].focus();
+});
+
+addCancel.addEventListener("click", () => {
+  addForm.reset();
+  closeAddPanel();
+});
+
+addForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = addForm.elements;
+  const name = f["name"].value.trim();
+  if (!name) return formFail("Give the restaurant a name.", f["name"]);
+
+  const ratingRaw = f["rating"].value.trim();
+  let rating = null;
+  if (ratingRaw !== "") {
+    rating = Number(ratingRaw);
+    if (!Number.isFinite(rating) || rating < 0 || rating > 5) {
+      return formFail("Rating must be a number between 0 and 5.", f["rating"]);
+    }
+  }
+
+  const reviewsRaw = f["reviews"].value.trim();
+  let reviews = 0;
+  if (reviewsRaw !== "") {
+    reviews = Number(reviewsRaw);
+    if (!Number.isFinite(reviews) || reviews < 0) {
+      return formFail("Review count must be 0 or more.", f["reviews"]);
+    }
+    reviews = Math.round(reviews);
+  }
+
+  const record = normalizeCustom({
+    name: name,
+    city: f["city"].value,
+    area: f["area"].value,
+    cuisine: f["cuisine"].value,
+    rating: rating,
+    reviews: reviews,
+    phone: f["phone"].value,
+    email: f["email"].value,
+    note: f["note"].value
+  }, nextCustomId());
+
+  custom.push(record);
+  RESTAURANTS.push(record);
+  saveCustom();
+  addForm.reset();
+  closeAddPanel();
+  activeCity = "All";
+  qEl.value = "";
+  renderChips();
+  render();
+});
 
 renderChips();
 render();
