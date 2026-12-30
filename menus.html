@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Working menu research book for thirty Lebanese restaurant prospects, with sources and clearly marked price status.">
 <title>Menus — GMO Web Resto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,13 +39,13 @@
   }
   h1 em{font-style:normal;color:var(--brass)}
   .lede{max-width:56ch;color:var(--bone-dim);font-size:16px;margin:0}
-  .legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:24px;font-size:12.5px;color:var(--bone-dim)}
+  .legend{display:flex;gap:8px 26px;flex-wrap:wrap;margin-top:24px;font-size:12.5px;color:var(--bone-dim)}
   .legend span{display:flex;align-items:center;gap:8px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--brass);flex:none}
   .dot.est{background:transparent;border:1px solid var(--bone-dim);border-radius:50%}
 
   /* ── index rail ───────────────────────────── */
-  .layout{display:grid;grid-template-columns:230px 1fr;gap:48px;align-items:start;padding:36px 0 80px}
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:48px;align-items:start;padding:36px 20px 80px}
   .rail{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:22px 0 40px}
   .rail h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);margin:0 0 14px;font-weight:600}
   .rail ol{list-style:none;margin:0;padding:0}
@@ -123,8 +124,8 @@
 <header class="masthead">
   <div class="shell">
     <a class="back" href="index.html">← Back to the prospect list</a>
-    <h1>The menu book: <em>twenty kitchens</em>, nothing online</h1>
-    <p class="lede">What these twenty restaurants actually serve. Where a kitchen publishes prices, they are reproduced exactly as published. Where it does not — which is most of them — the dishes are the ones documented in reviews and listings, set out without invented prices.</p>
+    <h1>The menu book: <em>thirty kitchens</em>, what’s on the table</h1>
+    <p class="lede">A working menu research book for thirty restaurant prospects. Some dishes come from restaurant-owned menus and profiles; others come from listings or diner reports. Treat every entry as a lead to verify with the venue before using it in a customer-facing demo.</p>
     <div class="legend">
       <span><i class="dot"></i>Price published by the restaurant</span>
       <span><i class="dot est"></i>Approximate price, third-party listing</span>
@@ -135,7 +136,7 @@
 
 <div class="shell layout">
   <nav class="rail" aria-label="Menu index">
-    <h2>Twenty restaurants</h2>
+    <h2>Thirty restaurants</h2>
     <ol id="railList"></ol>
   </nav>
   <main class="menus" id="menus"></main>
@@ -145,10 +146,10 @@
   <div class="shell">
     <h2>Reading this honestly</h2>
     <ul>
-      <li><strong>Prices.</strong> Only T-Marbouta publishes a full priced menu (Omega digital menu, read December 2026, VAT excluded, quoted in Lebanese pounds as printed). Akra, Baytna, TAJ Ehden and Babbaluci carry approximate prices from delivery or booking listings and are marked as such. Everything else is shown without a price because no price is public.</li>
+      <li><strong>Prices.</strong> These are source-specific snapshots, not guaranteed current prices. T-Marbouta’s menu was transcribed from Omega; some other entries carry third-party estimates. Confirm each price and currency with the venue before using it.</li>
       <li><strong>Menus change.</strong> Lebanese kitchens rotate with the catch, the season and the market. Treat dish lists as what the kitchen is known for, not a contract.</li>
       <li><strong>Photographs.</strong> Every photo is of the dish category, from Wikimedia Commons via Wikipedia — not a plate from that restaurant. They are here to show what the food is, and each is captioned with what it actually depicts.</li>
-      <li><strong>Why this matters for the pitch.</strong> Eighteen of twenty have no priced menu anywhere a customer can find. That is the product: a menu page that loads on a phone, in Arabic and English, with prices the owner can update themselves.</li>
+      <li><strong>Why this matters for the pitch.</strong> Some venues already have official web or menu pages, while others do not. Check each restaurant’s current online presence before pitching; a useful concept should address a real gap rather than duplicate an existing site.</li>
     </ul>
   </div>
 </footer>
@@ -278,7 +279,7 @@ const SPOTS = [
     img:IMG.bream, alt:"Gilt-head bream, the Lebanese sea bream",
     cap:"Gilt-head bream (ajaj) — Wikimedia Commons. Illustrates the catch, not the venue's plate.",
     published:false,
-    src:{label:"TripAdvisor reviews and the venue's Instagram, via search summaries, Dec 2026", url:"https://www.tripadvisor.com/"},
+    src:{label:"Venue Instagram; TripAdvisor and review summaries via search, Dec 2026", url:"https://www.instagram.com/pierre.and.friends/"},
     note:"No fixed à-la-carte menu is published online. The kitchen is organised into Seafood, Salad and Cold Mezze, Hot Mezze, Taouk and Desserts, Fondue, and a seasonal New Menu. Catch and pricing rotate daily; some nights carry a minimum charge.",
     courses:[
       {title:"Seafood", items:[
@@ -311,7 +312,7 @@ const SPOTS = [
     img:IMG.fatteh, alt:"Fatteh with chickpeas, yogurt and pine nuts",
     cap:"Fatteh — Wikimedia Commons. Illustrative of the dish, not the restaurant's plate.",
     published:false,
-    src:{label:"DropOver listing prices, via search summary, Dec 2026", url:"https://www.dinestyapp.com/"},
+    src:{label:"Venue Instagram; delivery-listing price research via search, Dec 2026", url:"https://www.instagram.com/baytna.restaurant/"},
     note:"Prices below are the delivery-listing approximations, in dollars; they move with the market.",
     courses:[
       {title:"Fatteh and breakfast", items:[
@@ -348,28 +349,12 @@ const SPOTS = [
     ]
   },
   {
-    name:"Ahwet Zeitouna", city:"Batroun old souks", kind:"Lebanese café, breakfast and mezze",
-    phone:"81 844 877", email:"Ahwetzeitouna@afkarholding.co",
-    img:IMG.tabbouleh, alt:"Tabbouleh",
-    cap:"Tabbouleh — Wikimedia Commons. Illustrative.",
-    published:false,
-    src:{label:"Diner reviews and the venue's Instagram, Dec 2026", url:"https://www.instagram.com/ahwetzeitouna/"},
-    note:"No itemised menu with prices is published. Typical spend is quoted around LBP 2–4 million a head.",
-    courses:[
-      {title:"From the kitchen", items:[
-        {n:"Chicken osmaliyeh", d:"Named repeatedly by diners"},
-        {n:"Tabbouleh"},
-        {n:"Breakfast spreads", d:"Seafront mezze and morning plates, the marina view is the point"}
-      ]}
-    ]
-  },
-  {
     name:"Al Ferdaws", city:"Ehden", kind:"Lebanese, kebbeh and mountain cooking",
     phone:"06 560 444", email:"ehdenalferdaws@gmail.com",
     img:IMG.kibbeh, alt:"Kibbeh",
     cap:"Kibbeh — Wikimedia Commons. Illustrative.",
     published:false,
-    src:{label:"Review and listing summaries, Dec 2026", url:"https://www.facebook.com/"},
+    src:{label:"Venue Instagram; review and listing summaries via search, Dec 2026", url:"https://www.instagram.com/alferdawsehden/"},
     note:"Open since 1968. No published price list; recent diners quote roughly $60–75 a head, which is the complaint the profile carries.",
     courses:[
       {title:"Signatures", items:[
@@ -444,28 +429,12 @@ const SPOTS = [
     ]
   },
   {
-    name:"BUCO", city:"Saifi Village, Beirut", kind:"Burgers and cocktails",
-    phone:"03 843 474", email:null,
-    img:IMG.burger, alt:"A hamburger",
-    cap:"Burger — Wikimedia Commons. Illustrative of the format, not the house build.",
-    published:false,
-    src:{label:"Listing and review summaries, Dec 2026", url:"https://www.instagram.com/buco.lb/"},
-    note:"No menu published; the ordering link is a Linktree. No. 39 on MENA's 50 Best Restaurants 2026.",
-    courses:[
-      {title:"The short menu", items:[
-        {n:"Burgers", d:"Beef and chicken builds, the reason it made MENA's 50 Best"},
-        {n:"Cocktails", d:"The bar is half the proposition"},
-        {n:"Sides", d:"Fries and the usual supporting cast"}
-      ]}
-    ]
-  },
-  {
     name:"Chez Maguy", city:"Batroun", kind:"Seafood on the terrace",
     phone:"03 439 147", email:null,
     img:IMG.octopus, alt:"Octopus at market",
     cap:"Octopus — Wikimedia Commons. Illustrative of the seafood, not the plate.",
     published:false,
-    src:{label:"Dinesty listing and TripAdvisor reviews, via search summary, Dec 2026", url:"https://www.instagram.com/chezmaguy/"},
+    src:{label:"Venue Instagram; Dinesty and review summaries via search, Dec 2026", url:"https://www.instagram.com/chezmaguy/"},
     note:"Bahsa Street, Makaad el Mir. Big footfall, a 3.2 rating and billing complaints — confirm prices before ordering.",
     courses:[
       {title:"Raw and crudo", items:[
@@ -526,7 +495,7 @@ const SPOTS = [
     img:IMG.hummus, alt:"Hummus",
     cap:"Hummus — Wikimedia Commons. Illustrative.",
     published:false,
-    src:{label:"DropOver delivery prices, via search summary, Dec 2026", url:"https://www.tripadvisor.com/"},
+    src:{label:"Venue Instagram; delivery-listing estimates via search, Dec 2026", url:"https://www.instagram.com/akra.lb/"},
     note:"Open 5 AM to 5 PM, cash only. Prices are the delivery-listing approximations in Lebanese pounds and move often.",
     courses:[
       {title:"Breakfast", items:[
@@ -549,7 +518,7 @@ const SPOTS = [
     img:IMG.arak, alt:"Arak with water and ice",
     cap:"Arak — Wikimedia Commons. The standard pairing with a Jounieh fish lunch.",
     published:false,
-    src:{label:"Listing and review summaries, Dec 2026", url:"https://www.instagram.com/chezwalidrestaurant/"},
+    src:{label:"Venue Instagram; listing and review summaries via search, Dec 2026", url:"https://www.instagram.com/chezwalidrestaurant/"},
     note:"No published menu. Open daily noon to midnight on the bay; the terrace is the reason people come back.",
     courses:[
       {title:"From the sea", items:[
@@ -575,7 +544,7 @@ const SPOTS = [
     img:IMG.manti, alt:"Manti",
     cap:"Manti — Wikimedia Commons. Illustrative.",
     published:false,
-    src:{label:"Dinesty listing and reviews, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    src:{label:"Dinesty listing research via search, Dec 2026 (no direct venue page recorded)", url:"https://web.dinestyapp.com/"},
     note:"Dinner service. Menu sections below follow the house listing; prices are not published.",
     courses:[
       {title:"Cold starters", items:[
@@ -635,47 +604,12 @@ const SPOTS = [
     ]
   },
   {
-    name:"Mosaic Restaurant", city:"Phoenicia Hotel, Beirut", kind:"Lebanese buffet and all-day dining",
-    phone:"01 357 027", email:"mosaic@phoenicia-ic.com",
-    img:IMG.manakish, alt:"Zaatar manakish",
-    cap:"Zaatar manakish — Wikimedia Commons. The buffet bakes them to order.",
-    published:false,
-    src:{label:"Hotel listing and buffet reviews, Dec 2026", url:"https://phoeniciabeirut.com/"},
-    note:"A breakfast buffet rather than a menu; the spread rotates daily and seasonally. Quoted at roughly $40–50 a head.",
-    courses:[
-      {title:"Lebanese table", items:[
-        {n:"Foul mdammas"},
-        {n:"Hummus"},
-        {n:"Moutabbal", d:"Including a beetroot version"},
-        {n:"Labneh"},
-        {n:"Zaatar, sumac, olives, fresh vegetables"},
-        {n:"Saj and markouk bread"}
-      ]},
-      {title:"Live stations and bakery", items:[
-        {n:"Eggs to order", d:"Including eggs Benedict"},
-        {n:"Manakish from the bread oven"},
-        {n:"Rotating carving and grill station", d:"Shawarma or grilled items on some visits"}
-      ]},
-      {title:"Hot and cold", items:[
-        {n:"Bacon, sausages, hash browns, grilled tomato, mushrooms, beans"},
-        {n:"Grilled salmon"},
-        {n:"Smoked salmon, cold cuts, local and international cheeses"}
-      ]},
-      {title:"Pastry and fruit", items:[
-        {n:"Croissants, Danish, pancakes, waffles"},
-        {n:"Knefeh, mouhallabiyah"},
-        {n:"Cut fruit, Taanayel yogurt, Bircher muesli, cereals"},
-        {n:"Juices, milk"}
-      ]}
-    ]
-  },
-  {
     name:"Estephan Restaurant", city:"Broummana", kind:"Lebanese mezze, oven plates, grills",
     phone:"70 969 718", email:null,
     img:IMG.shawarma, alt:"Shawarma",
     cap:"Shawarma — Wikimedia Commons. The house serves it as a mezze roll.",
     published:false,
-    src:{label:"Dinesty listing and reviews, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    src:{label:"Dinesty listing research via search, Dec 2026", url:"https://web.dinestyapp.com/"},
     note:"Same family as Estephan Batroun, which runs its menu through Omega. Dish lists below follow the house listing; prices are not published.",
     courses:[
       {title:"Cold mezze and salads", items:[
@@ -720,7 +654,7 @@ const SPOTS = [
     img:IMG.bruschetta, alt:"Bruschetta",
     cap:"Bruschetta — Wikimedia Commons. Illustrative of the Italian small-plate register.",
     published:false,
-    src:{label:"Dinesty and Quack listings, via search summary, Dec 2026", url:"https://web.dinestyapp.com/"},
+    src:{label:"Dinesty and Quack listing research via search, Dec 2026", url:"https://web.dinestyapp.com/"},
     note:"Sourdough pizza, 72-hour ferment, 80% hydration, gluten-free on request; gluten-free pasta too. Prices are listing approximations in dollars.",
     courses:[
       {title:"Pizza", items:[
@@ -739,52 +673,12 @@ const SPOTS = [
     ]
   },
   {
-    name:"TAJ Ehden", city:"Mist Hotel, Ehden", kind:"Lebanese mezze and grills",
-    phone:"79 111 551", email:null,
-    img:IMG.kofta, alt:"Kofta",
-    cap:"Kofta — Wikimedia Commons. Illustrative.",
-    published:false,
-    src:{label:"mist-menu.com listing, via search summary, Dec 2026", url:"https://www.mist-menu.com/"},
-    note:"Prices below are the posted menu ranges in dollars.",
-    courses:[
-      {title:"Salads and cold mezze", items:[
-        {n:"Tabbouleh, fattoush"},
-        {n:"Rocket thyme salad"},
-        {n:"Vegetables plate, mixed pickles"},
-        {n:"Hommos", d:"Also hommos ma lahme"},
-        {n:"Eggplant mutabal"},
-        {n:"Labneh", d:"Plain, TAJ labneh, vegetable, garlic"},
-        {n:"Shanklish, hindbeh, beetroot"},
-        {n:"Vine leaves, baladieh cheese, string cheese, goat cheese, darfiye cheese"},
-        {n:"Raw kebbeh, tebleh"}
-      ]},
-      {title:"Hot mezze and specials", items:[
-        {n:"Sambousik"},
-        {n:"Makanek"},
-        {n:"Seasoned wings"},
-        {n:"Seasoned shrimp"},
-        {n:"Pomegranate or cherry-glazed kebab"},
-        {n:"Stuffed vine leaves with meat"},
-        {n:"Regional kebbeh plates", p:"≈ $12–20", est:true}
-      ]},
-      {title:"From the grill", items:[
-        {n:"Skewers and kafta"},
-        {n:"Arayes"},
-        {n:"Mixed platters", p:"≈ $12–29", est:true}
-      ]},
-      {title:"Sweets", items:[
-        {n:"Ehden sweets and cheese pastries", p:"≈ $3.50–7", est:true},
-        {n:"Fruit plates", p:"≈ $3.50–7", est:true}
-      ]}
-    ]
-  },
-  {
     name:"Marinella Trattoria", city:"Mar Mikhael, Beirut", kind:"Italian trattoria",
     phone:"03 559 987", email:null,
     img:IMG.tiramisu, alt:"Tiramisu",
     cap:"Tiramisu — Wikimedia Commons. One of the house desserts.",
     published:false,
-    src:{label:"Plate menu PDF and review listings, via search summary, Dec 2026", url:"https://www.instagram.com/marinella_trattoria/"},
+    src:{label:"Venue Instagram; Plate menu and review research via search, Dec 2026", url:"https://www.instagram.com/marinella_trattoria/"},
     note:"Trattoria plates, no pizza. Menu rotates; no prices published.",
     courses:[
       {title:"Pasta and specials", items:[
@@ -826,7 +720,7 @@ const SPOTS = [
     img:IMG.falafel, alt:"Falafel",
     cap:"Falafel — Wikimedia Commons. The morning table runs to foul, fatteh and fried things.",
     published:false,
-    src:{label:"Review summaries, Dec 2026", url:"https://www.nogarlicnoonions.com/"},
+    src:{label:"NoGarlicNoOnions review lead; venue and menu unconfirmed", url:"https://www.nogarlicnoonions.com/"},
     note:"A village breakfast room, not the Kasr Fakhreddine restaurant brand. No menu or prices published; it works on repeat local trade.",
     courses:[
       {title:"The morning table", items:[
@@ -834,6 +728,250 @@ const SPOTS = [
         {n:"Fatteh"},
         {n:"Fresh vegetables"},
         {n:"Arched terrace", d:"Jams and fruit on the breakfast spread"}
+      ]}
+    ]
+  },
+  {
+    name:"Le Chef", city:"Gouraud St, Gemmayzeh, Beirut", kind:"Lebanese home cooking",
+    phone:"01 445 373", email:null,
+    img:IMG.meze, alt:"A Levantine mezze spread",
+    cap:"Mezze spread — Wikimedia Commons. Illustrative, not a plate from Le Chef.",
+    published:false,
+    src:{label:"Restaurant Guru and diner review research, Dec 2026", url:"https://restaurantguru.com/Le-Chef-Beirut"},
+    note:"Gemmayzeh institution known for Lebanese home cooking and generous plates. No current menu or prices published online; verify directly.",
+    courses:[
+      {title:"Known for", items:[
+        {n:"Hummus with pine nuts", d:"The dish reviewers mention most"},
+        {n:"Mezze plates"},
+        {n:"Daily Lebanese platters"},
+        {n:"Grilled meats and sandwiches"}
+      ]}
+    ]
+  },
+  {
+    name:"Em Nazih Achrafieh", city:"Furn El Hayek, Achrafieh, Beirut", kind:"Lebanese mezze and daily plates",
+    phone:"03 008 835", email:null,
+    img:IMG.fatteh, alt:"Fatteh with chickpeas, yogurt and pine nuts",
+    cap:"Fatteh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/emnazihachrafieh/"},
+    note:"Neighbourhood Lebanese kitchen opposite ABC Achrafieh. Menu rotates; no current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Foul"},
+        {n:"Saj cheese"},
+        {n:"Hummus"},
+        {n:"Skin-on fries"},
+        {n:"Daily Lebanese plates and grills"}
+      ]}
+    ]
+  },
+  {
+    name:"Sett Deni", city:"Ain El Mraisseh, Beirut", kind:"Lebanese all-day dining by the sea",
+    phone:"78 754 263", email:null,
+    img:IMG.hummus, alt:"Lebanese-style hummus",
+    cap:"Hummus — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/settdeni.beirut/"},
+    note:"Seafront Lebanese restaurant open from breakfast to late evening. No current prices published.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Mixed Lebanese breakfast"},
+        {n:"Kaake labneh"},
+        {n:"Lebanese pizza"},
+        {n:"Mezze and seafood plates"}
+      ]}
+    ]
+  },
+  {
+    name:"Beit El Mina", city:"Al Mina old district, Tripoli", kind:"Lebanese sharing plates",
+    phone:"81 454 698", email:null,
+    img:IMG.manakish, alt:"Zaatar manakish",
+    cap:"Zaatar manakish — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/beit.el.mina/"},
+    note:"Reservation-only house in the old alleys of Mina. Menu changes; no current prices confirmed.",
+    courses:[
+      {title:"House plates", items:[
+        {n:"Lebanese breakfast and mezze"},
+        {n:"Seasonal sharing plates"},
+        {n:"Home-style cooked dishes"},
+        {n:"Private-event menus", d:"Reservation only"}
+      ]}
+    ]
+  },
+  {
+    name:"Feniqia", city:"Place de la Citadelle, Byblos", kind:"Lebanese and Mediterranean",
+    phone:"09 540 444", email:null,
+    img:IMG.tabbouleh, alt:"Tabbouleh",
+    cap:"Tabbouleh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Omega menu listing and review research, Dec 2026", url:"https://menu.omegasoftware.ca/feniqia"},
+    note:"Contemporary Lebanese restaurant beside the Byblos Citadel. Menu rotates; no confirmed prices shown.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Zaatar bil taboune"},
+        {n:"Fattouch"},
+        {n:"Labneh and garlic cheese bread"},
+        {n:"Mezze and grilled plates"}
+      ]}
+    ]
+  },
+  {
+    name:"Abou Joseph", city:"Al Mina Road, Byblos", kind:"Lebanese mezze and grills",
+    phone:"03 798 269", email:null,
+    img:IMG.kofta, alt:"Kofta",
+    cap:"Kofta — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/aboujoseph_restaurant/"},
+    note:"Lebanese mezze, grills and catering with a Byblos branch. No current prices published.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Vegetable platter"},
+        {n:"Asbe naye balade"},
+        {n:"Cheese sambousek"},
+        {n:"Tawouk and mixed grill platters"}
+      ]}
+    ]
+  },
+  {
+    name:"Toutia", city:"Sayde Street, Batroun", kind:"Seafood and Mediterranean",
+    phone:"71 757 170", email:null,
+    img:IMG.bream, alt:"Gilt-head bream",
+    cap:"Gilt-head bream — Wikimedia Commons. Illustrative of the catch.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/toutiarestaurant/"},
+    note:"Batroun seafood restaurant with a rotating menu. Third-party listing prices are not confirmed current.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Batlimos"},
+        {n:"Fattouch"},
+        {n:"Boiled shrimp platter"},
+        {n:"Shrimp provençal"},
+        {n:"Calamari and squid"}
+      ]}
+    ]
+  },
+  {
+    name:"Georges Maalouf", city:"Batroun old souk", kind:"Seafood sandwiches",
+    phone:"03 743 524", email:null,
+    img:IMG.octopus, alt:"Octopus at market",
+    cap:"Octopus — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"NoGarlicNoOnions and Taste & Flavors coverage, Dec 2026", url:"https://www.tasteandflavors.com/georges-maalouf-sandwiches/"},
+    note:"Corner sandwicheria serving whatever came in from the day's catch. No fixed menu or prices published.",
+    courses:[
+      {title:"The counter", items:[
+        {n:"Calamari sandwich", d:"Named in food coverage"},
+        {n:"Octopus sandwich"},
+        {n:"Fresh-catch fish sandwiches"},
+        {n:"Seafood snack plates"}
+      ]}
+    ]
+  },
+  {
+    name:"Dannoun", city:"Azmi Street, Tripoli", kind:"Lebanese breakfast",
+    phone:"06 433 987", email:null,
+    img:IMG.fatteh, alt:"Fatteh with chickpeas, yogurt and pine nuts",
+    cap:"Fatteh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/restaurantdannoun/"},
+    note:"Tripoli breakfast institution established in 1949. No current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Hummus blahme"},
+        {n:"Fatte foul"},
+        {n:"Manakeesh jebneh"},
+        {n:"Foul btahini"},
+        {n:"Maliziyeh and yassriyeh"}
+      ]}
+    ]
+  },
+  {
+    name:"Jedo Abou Ali", city:"Dam w Farez, Tripoli", kind:"Lebanese breakfast and grills",
+    phone:"06 413 415", email:null,
+    img:IMG.kofta, alt:"Kofta",
+    cap:"Kofta — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Omega menu listing and venue social research, Dec 2026", url:"https://omegapos.com/restaurants/menu/jedo-abou-ali-41e0100b84"},
+    note:"Family-style Lebanese restaurant and grill in Dam w Farez. No current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Hummus"},
+        {n:"Fattoush"},
+        {n:"Raw kebbeh"},
+        {n:"Grills and kebab plates"},
+        {n:"Breakfast plates"}
+      ]}
+    ]
+  },
+  {
+    name:"Le Gargotier", city:"Main road, Broummana", kind:"French bistro",
+    phone:"03 343 254", email:null,
+    img:IMG.bruschetta, alt:"Bruschetta",
+    cap:"Bruschetta — Wikimedia Commons. Illustrative of the bistro register.",
+    published:false,
+    src:{label:"Review and menu listing research, Dec 2026", url:"https://le-gargotier-restaurant.wheree.com/menu"},
+    note:"Family-run French bistro open since 1971. No current prices confirmed.",
+    courses:[
+      {title:"Bistro classics", items:[
+        {n:"Onion tart"},
+        {n:"Warm goat cheese salad"},
+        {n:"Filet cordon bleu", d:"Named in review coverage"},
+        {n:"Seasonal French plates"}
+      ]}
+    ]
+  },
+  {
+    name:"Beit Abou Johnny", city:"Ehden", kind:"Lebanese guesthouse and restaurant",
+    phone:"03 443 463", email:null,
+    img:IMG.kibbeh, alt:"Kibbeh",
+    cap:"Kibbeh — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/beitaboujohnny/"},
+    note:"Guesthouse and Lebanese restaurant in Ehden. Menu rotates; no current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Fattoush"},
+        {n:"Regular hommos"},
+        {n:"Kebbeh nayye"},
+        {n:"Home-style Lebanese dishes"}
+      ]}
+    ]
+  },
+  {
+    name:"Lekmi Zghertewiyi", city:"Ehden, Zgharta", kind:"Lebanese Zgharta-style cooking",
+    phone:"76 182 021", email:null,
+    img:IMG.meze, alt:"A Levantine mezze spread",
+    cap:"Mezze spread — Wikimedia Commons. Illustrative.",
+    published:false,
+    src:{label:"Dinesty listing and venue Instagram research, Dec 2026", url:"https://www.instagram.com/lekmizghertewiyi.lb/"},
+    note:"Zgharta-style daily dishes, catering and dine-in in Ehden. No current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Hummus"},
+        {n:"Marrows"},
+        {n:"Tabbouleh"},
+        {n:"Taouk"},
+        {n:"Daily Zgharta dishes"}
+      ]}
+    ]
+  },
+  {
+    name:"Chez Wiss", city:"Batroun", kind:"Seafood and raw fish",
+    phone:"03 420 382", email:null,
+    img:IMG.bream, alt:"Gilt-head bream",
+    cap:"Gilt-head bream — Wikimedia Commons. Illustrative of the catch.",
+    published:false,
+    src:{label:"Dinesty listing and venue social research, Dec 2026", url:"https://www.instagram.com/chezwissbatroun/"},
+    note:"Small seafood kitchen known for raw fish and mezze. Catch and menu change; no current prices confirmed.",
+    courses:[
+      {title:"From the listing", items:[
+        {n:"Rocca salad"},
+        {n:"Raw fish (balamida)"},
+        {n:"Raw fish (abou sen / jaro)"},
+        {n:"Crab salad"},
+        {n:"Seafood plates"}
       ]}
     ]
   }
@@ -867,15 +1005,16 @@ menus.innerHTML = SPOTS.map((s,i) => {
         '<div class="course"><h4>' + esc(c.title) + '</h4>' + c.items.map(dishRow).join("") + '</div>'
       ).join("") + '</div>';
 
+  const imageLoading = i === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return '<section class="spot" id="spot-' + (i+1) + '">' +
     '<div class="spot-head"><h2>' + esc(s.name) + '</h2><span class="where">' + esc(s.city) + '</span></div>' +
     '<p class="facts"><span>' + esc(s.kind) + '</span>' +
       '<a href="tel:+961' + s.phone.replace(/[^0-9]/g,"").replace(/^0/,"") + '">' + esc(s.phone) + '</a>' +
       (s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : '<span>No email published</span>') +
     '</p>' +
-    '<figure><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"><figcaption>' + esc(s.cap) + '</figcaption></figure>' +
+    '<figure><img src="' + esc(s.img) + '" alt="' + esc(s.alt) + '" ' + imageLoading + ' decoding="async"><figcaption>' + esc(s.cap) + '</figcaption></figure>' +
     body +
-    '<p class="src">Source: <a href="' + s.src.url + '" rel="noopener">' + esc(s.src.label) + '</a></p>' +
+    '<p class="src">Source: <a href="' + esc(s.src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.src.label) + '</a></p>' +
     '</section>';
 }).join("");
 </script>

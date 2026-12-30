@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GMO Web Resto — Website-less Restaurant Leads</title>
+<meta name="description" content="Restaurant prospect CRM with contact details, menu research, outreach logging and pipeline tracking.">
+<title>GMO Web Resto — Restaurant Prospect CRM</title>
 <style>
+  [hidden]{display:none!important}
   :root{
     --paper:#faf7f1;
     --ink:#1c1a16;
@@ -81,9 +83,31 @@
   }
   .rating-pill.mid{background:#fbf1de;color:#8a6415}
   .rating-pill.low{background:#fbe9e4;color:var(--terra)}
-  .no-site{
+  .site-flag{
     display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-    background:#fbe9e4;color:var(--terra);border-radius:4px;padding:3px 7px;font-weight:700;
+    border-radius:4px;padding:3px 7px;font-weight:700;
+  }
+  .site-found{background:#e3f0e6;color:var(--cedar)}
+  .site-check{background:#fbf1de;color:#8a6415}
+  .site-unchecked{background:#f2f0ea;color:var(--muted)}
+  .prompt-copy{background:var(--cedar);border-color:var(--cedar);color:#fff}
+  .prompt-copy.is-copied{background:#e7f5ec;border-color:#cfe6d7;color:#0f5132}
+  .btn.demo-link{background:#fff3d6;border-color:#e9d39a;color:#6b4a12}
+  .list-count{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+  .to-top{
+    position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:20px;line-height:1;
+    box-shadow:0 6px 18px rgba(28,26,22,.18);cursor:pointer;
+  }
+  .to-top[hidden]{display:none}
+  a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{
+    outline:2px solid rgba(15,81,50,.5);outline-offset:2px;
+  }
+  body.modal-open{overflow:hidden}
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
   }
   .contact{font-size:14px;white-space:nowrap}
   .contact .num{display:block;font-weight:600}
@@ -102,8 +126,10 @@
   .btn.primary{background:var(--cedar);border-color:var(--cedar);color:#fff}
   .btn.del{background:#fbe9e4;border-color:#f3d8d0;color:var(--terra)}
   .btn.email{background:#e4eaf3;border-color:#d3deeb;color:#2f4f74}
-  .last-contact{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
+  .last-contact{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px;line-height:1.6}
   .last-contact.has{color:var(--cedar);font-weight:600}
+  .confirm-contact{font-size:11px;padding:4px 8px;margin-left:6px;vertical-align:middle}
+  .last-contact.unconfirmed{color:#8a6415;font-weight:600}
   .card .card-contact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .email{font-size:13px;word-break:break-all}
   .none{color:#a49b8d;font-size:13px;font-style:italic}
@@ -134,6 +160,7 @@
   .notes-input::placeholder{color:#a49b8d}
   .status-select:focus,.notes-input:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
   .add-toggle{flex:0 0 auto;padding:9px 14px;font-size:14px}
+  .add-short{display:none}
   .add-panel{
     margin-top:14px;background:var(--card);border:1px solid var(--line);
     border-radius:14px;padding:18px;
@@ -216,6 +243,62 @@
   .conv-step span{font-size:12px;color:var(--muted)}
   .conv-step small{font-size:11px;color:var(--cedar);font-weight:600}
   .conv-arrow{color:var(--muted);font-size:16px}
+  .trend-panel{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .trend-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .trend-title{font-family:Georgia,"Times New Roman",serif;font-size:16px;margin:0;font-weight:600}
+  .trend-copy{margin:3px 0 0;color:var(--muted);font-size:12px}
+  .trend-ranges{display:flex;gap:5px;flex-wrap:wrap}
+  .trend-ranges .btn{font-size:11px;padding:5px 9px}
+  .trend-ranges .btn[aria-pressed="true"]{background:var(--cedar);border-color:var(--cedar);color:#fff}
+  .trend-legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 4px;color:var(--muted);font-size:11px}
+  .trend-legend span{display:inline-flex;align-items:center;gap:5px}
+  .trend-legend i{width:8px;height:8px;border-radius:50%;background:var(--trend-color)}
+  .trend-chart{width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin-top:6px}
+  .trend-svg{display:block;max-width:none;height:220px}
+  .trend-grid{stroke:var(--line);stroke-width:1}
+  .trend-axis-label{fill:var(--muted);font-size:10px;font-family:inherit}
+  .trend-series{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .trend-series.outreach,.trend-point.outreach{stroke:var(--cedar)}
+  .trend-series.replies,.trend-point.replies{stroke:var(--gold)}
+  .trend-series.wins,.trend-point.wins{stroke:var(--terra)}
+  .trend-point{fill:var(--card);stroke-width:2.5}
+  .trend-point:focus{stroke-width:4;outline:none}
+  .trend-empty{margin:12px 0 0;padding:12px;border-radius:8px;background:#fffdf9;color:var(--muted);font-size:13px;text-align:center}
+  .bdown-panel{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .bdown-sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:16px 0 10px}
+  .channel-list{display:grid;gap:9px}
+  .channel-row{display:grid;grid-template-columns:82px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:13px}
+  .channel-name{font-weight:600}
+  .channel-bar{height:8px;border-radius:999px;background:#efe9dd;overflow:hidden}
+  .channel-bar i{display:block;height:100%;border-radius:999px;background:var(--channel-color,var(--cedar))}
+  .channel-figure{text-align:right;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .channel-figure b{color:var(--ink);font-weight:600}
+  .channel-total{margin:10px 0 0;font-size:12px;color:var(--muted)}
+  .channel-total b{color:var(--ink)}
+  .channel-note{margin:12px 0 0;padding:9px 11px;border-radius:8px;background:#fbf1de;color:#6b5330;font-size:12px;line-height:1.45}
+  .bdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+  .bdown-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf9;min-width:0}
+  .bdown-card-title{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:600;margin:0 0 4px}
+  .bdown-scroll{overflow-x:auto;overscroll-behavior-x:contain;margin-top:4px}
+  .bdown-table{width:100%;border-collapse:collapse;margin-top:0;font-size:12px;font-variant-numeric:tabular-nums}
+  .bdown-table th,.bdown-table td{padding:5px 4px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+  .bdown-table th:first-child,.bdown-table td:first-child{text-align:left;padding-left:0}
+  .bdown-table thead th{font-size:10px;letter-spacing:.05em;padding:4px 4px;color:var(--muted)}
+  .bdown-table tbody th{font-weight:600;font-size:12px}
+  .bdown-table tbody td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .bdown-table tbody tr:hover{background:transparent}
+  .bdown-table tbody td b{font-weight:600}
+  .bdown-table tfoot th,.bdown-table tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700;padding-top:7px}
+  .bdown-pct{display:block;font-size:10px;font-weight:400;color:var(--muted);line-height:1.2}
+  .bdown-empty{margin:8px 0 0;color:var(--muted);font-size:12px}
+  .empty-state{
+    margin-top:16px;padding:28px 18px;border:1px dashed var(--line);border-radius:14px;
+    background:var(--card);text-align:center;
+  }
+  .empty-state h2{
+    font-family:Georgia,"Times New Roman",serif;font-size:19px;margin:0 0 6px;font-weight:600;
+  }
+  .empty-state p{margin:0 auto 14px;color:var(--muted);max-width:48ch;font-size:14px}
   .contact .log-wrap{white-space:normal}
   .log{margin-top:8px;font-size:12px}
   .log summary{cursor:pointer;color:var(--cedar);font-weight:600;font-size:12px;list-style:none}
@@ -231,6 +314,8 @@
   }
   .log-channel.log-email{background:#e4eaf3;color:#2f4f74}
   .log-channel.log-whatsapp{background:#e7f5ec;color:#0f5132}
+  .log-channel.log-call{background:#f2f0ea;color:var(--ink)}
+  .log-channel.log-status{background:#ece5f4;color:#5b4180}
   .log-when{color:var(--muted);font-size:11px}
   .log-remove{
     margin-left:auto;border:0;background:none;color:var(--muted);
@@ -264,8 +349,12 @@
   footer ul{margin:0 0 14px;padding-left:18px}
   footer li{margin-bottom:5px}
   .cards{display:none}
-  @media (max-width:760px){
-    table{display:none}
+  @media (max-width:860px){
+    #table{display:none}
+    .controls .wrap input[type="search"]{flex-basis:140px}
+    .add-toggle{padding-left:10px;padding-right:10px}
+    .add-long{display:none}
+    .add-short{display:inline}
     .cards{display:grid;gap:12px;margin-top:14px}
     .card{
       background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
@@ -275,6 +364,11 @@
     .card .row span:first-child{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
     .form-grid{grid-template-columns:1fr}
     .dash-stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .bdown-grid{grid-template-columns:1fr}
+  }
+  @media (pointer:coarse){
+    .btn,.chip{min-height:40px}
+    .log-remove{min-width:36px;min-height:36px}
   }
 </style>
 </head>
@@ -283,13 +377,13 @@
 <header>
   <div class="wrap">
     <p class="kicker">GMO Web Resto · Prospecting list</p>
-    <h1>Lebanese restaurants with no website</h1>
-    <p class="sub">Twenty well-rated, high-volume restaurants across Lebanon whose Google Business Profile has no website attached. Each one is a website build waiting to happen — contact details are below. <a href="menus.html">See what each kitchen actually serves →</a></p>
+    <h1>Lebanese restaurant prospects</h1>
+    <p class="sub">Thirty restaurant prospects across Lebanon, with contact details and menu research to help prepare tailored website concepts. The list is limited to restaurants with no active official website; social media and third-party menu pages do not count as a website. Website status and menu details can change, so verify them with each venue before outreach. <a href="menus.html">See the restaurant menu book →</a></p>
     <div class="stats">
-      <div class="stat"><b id="statCount">20</b>restaurants</div>
+      <div class="stat"><b id="statCount">30</b>restaurants</div>
       <div class="stat"><b id="statCities">8</b>cities &amp; towns</div>
-      <div class="stat"><b id="statEmail">6</b>with a public email</div>
-      <div class="stat"><b>0</b>with a website</div>
+      <div class="stat"><b id="statEmail">4</b>with an email on file</div>
+      <div class="stat"><b>No site</b>verified before listing</div>
     </div>
   </div>
 </header>
@@ -298,7 +392,7 @@
   <div class="wrap">
     <input id="q" type="search" placeholder="Search name, area or cuisine…" aria-label="Search restaurants">
     <button class="btn add-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel">Filters</button>
-    <button class="btn add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addPanel">+ Add restaurant</button>
+    <button class="btn add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addPanel" aria-label="Add a restaurant"><span class="add-long">+ Add restaurant</span><span class="add-short" aria-hidden="true">+ Add</span></button>
     <div class="filter-summary" id="filterSummary" hidden></div>
   </div>
 </div>
@@ -318,6 +412,10 @@
       <div class="chips" id="reviewChips"></div>
     </div>
     <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <div class="chips" id="statusChips"></div>
+    </div>
+    <div class="filter-group">
       <span class="filter-label">Contact</span>
       <div class="chips">
         <button class="chip" id="emailChip" type="button" data-filter-email="1" aria-pressed="false">Has email</button>
@@ -328,12 +426,53 @@
     <div class="dash-head">
       <h2>Pipeline</h2>
       <div class="dash-figures">
-        <div class="dash-figure"><b id="dashTotal">20</b><span>Total prospects</span></div>
-        <div class="dash-figure"><b id="dashEmail">6</b><span>With a published email</span></div>
+        <div class="dash-figure"><b id="dashTotal">30</b><span>Total prospects</span></div>
+        <div class="dash-figure"><b id="dashEmail">4</b><span>With email on file</span></div>
       </div>
     </div>
     <div class="dash-stages" id="dashStages"></div>
     <div class="conv" id="dashConversion"></div>
+    <div class="trend-panel">
+      <div class="trend-head">
+        <div>
+          <h3 class="trend-title">Pipeline trends</h3>
+          <p class="trend-copy" id="trendCopy">Daily for 7 days; weekly for longer ranges. Outreach counts calls, WhatsApp and email; replies and wins count status changes.</p>
+        </div>
+        <div class="trend-ranges" id="trendRanges" role="group" aria-label="Trend time range">
+          <button class="btn" type="button" data-trend-range="7d" aria-pressed="true">7 days</button>
+          <button class="btn" type="button" data-trend-range="30d" aria-pressed="false">30 days</button>
+          <button class="btn" type="button" data-trend-range="90d" aria-pressed="false">90 days</button>
+          <button class="btn" type="button" data-trend-range="all" aria-pressed="false">All time</button>
+        </div>
+      </div>
+      <div class="trend-legend" aria-hidden="true">
+        <span><i style="--trend-color:var(--cedar)"></i>Outreach</span>
+        <span><i style="--trend-color:var(--gold)"></i>Replies</span>
+        <span><i style="--trend-color:var(--terra)"></i>Wins</span>
+      </div>
+      <div class="trend-chart" id="trendChart" aria-live="polite"></div>
+    </div>
+    <section class="bdown-panel" aria-labelledby="bdownTitle">
+      <div class="trend-head">
+        <div>
+          <h3 class="trend-title" id="bdownTitle">Performance breakdown</h3>
+          <p class="trend-copy">Saved leads across all dates, independent of the trend range above. Stage counts use each lead’s current saved status; win rate is won leads as a share of that group’s leads.</p>
+        </div>
+      </div>
+      <h4 class="bdown-sub">Channel activity</h4>
+      <div class="channel-list" id="channelBreakdown"></div>
+      <p class="channel-note">Channel figures are activity counts only — how often each call, WhatsApp message or email was logged. They are not proof that a channel caused a reply or a win.</p>
+      <div class="bdown-grid">
+        <div class="bdown-card">
+          <h4 class="bdown-card-title">Lead stage by city</h4>
+          <div class="bdown-scroll" id="cityBreakdown"></div>
+        </div>
+        <div class="bdown-card">
+          <h4 class="bdown-card-title">Lead stage by rating band</h4>
+          <div class="bdown-scroll" id="ratingBreakdown"></div>
+        </div>
+      </div>
+    </section>
   </section>
   <section class="add-panel" id="addPanel" hidden aria-label="Add a restaurant">
     <form id="addForm" novalidate>
@@ -385,37 +524,46 @@
     </form>
   </section>
   <datalist id="cityList"></datalist>
+  <div class="empty-state" id="emptyState" hidden>
+    <h2>No matching restaurants</h2>
+    <p id="emptyStateText"></p>
+    <button class="btn primary" id="clearSearchFilters" type="button">Clear search and filters</button>
+  </div>
   <table id="table">
+    <caption class="sr-only">Restaurant prospects with contact details and outreach status</caption>
     <thead>
       <tr>
-        <th>Restaurant</th>
-        <th>Status</th>
-        <th>Rating</th>
-        <th>Location</th>
-        <th>Phone</th>
-        <th>Email</th>
+        <th scope="col">Restaurant</th>
+        <th scope="col">Status</th>
+        <th scope="col">Rating</th>
+        <th scope="col">Location</th>
+        <th scope="col">Phone</th>
+        <th scope="col">Email</th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="cards" id="cards"></div>
+  <p class="list-count" id="resultStatus" role="status" aria-live="polite"></p>
 </main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top" hidden>↑</button>
 
 <footer>
   <div class="wrap">
     <h2>How this list was built</h2>
     <ul>
-      <li><strong>No website</strong> means the Google Business Profile shows no website link (and no site turned up in search) as of December 2026 — only phone, Instagram or a third-party menu link.</li>
-      <li>Ranked by Google review volume, which is the best public proxy for footfall. Ratings are Google’s; high volume with a mid rating (Barbar-style street food aside) usually means service problems, not food problems — still a site to build.</li>
-      <li><strong>Emails</strong> were taken from the venue’s own public listings only. “Not published” is a fact about the listing, not a guess: those restaurants are reachable by phone or Instagram DM. No address here was invented.</li>
+      <li><strong>No active official website.</strong> This list excludes restaurants with a valid, active website. Social media accounts and third-party menu or booking pages do not count as a restaurant website. Website presence can change, so verify each venue before outreach.</li>
+      <li>Ranked by Google review volume as a public signal of visibility. Ratings and counts can change; a high-volume or highly rated listing is a lead to verify, not a claim about service quality or a promise that a website is needed.</li>
+      <li><strong>Emails</strong> are public venue addresses or entries you add yourself. “Not published” means no address was recorded for that listing, not a guess: those restaurants are reachable by phone, WhatsApp or Instagram DM. No address here was invented.</li>
       <li>Phones are shown in local Lebanese format; every one is tappable on mobile.</li>
-      <li>Excluded on purpose: restaurants with real sites (Loris, Amaleen, Capitale, Baron, Al Falamanki, Chez Zakhia, Manarat Al Khalij, Margherita Mare, Hanna Mitri, Abu Naim, Jammal, Hallab), and closed ones (Enab, ASH, Chez Sami, Tawlet Mar Mikhael, Onno Bistro).</li>
+      <li>Excluded on purpose: restaurants with real active websites (including Ahwet Zeitouna, BUCO, Mosaic Restaurant, TAJ Ehden, Loris, Amaleen, Capitale, Baron, Al Falamanki, Chez Zakhia, Manarat Al Khalij, Margherita Mare, Hanna Mitri, Abu Naim, Jammal, Hallab), and closed ones (Enab, ASH, Chez Sami, Tawlet Mar Mikhael, Onno Bistro).</li>
     </ul>
   </div>
 </footer>
 
 <div class="composer-backdrop" id="composerBackdrop" hidden>
-  <section class="composer" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+  <section class="composer" role="dialog" aria-modal="true" aria-labelledby="composerTitle" aria-describedby="composerHint">
     <h2 id="composerTitle">Compose email</h2>
     <p class="form-hint" id="composerHint"></p>
     <form id="composerForm" novalidate>
@@ -439,6 +587,8 @@
     </form>
   </section>
 </div>
+
+<p class="sr-only" id="promptStatus" role="status" aria-live="polite"></p>
 
 <script>
 const RESTAURANTS = [
@@ -467,24 +617,13 @@ const RESTAURANTS = [
   {
     name: "Baytna",
     city: "Tripoli",
-    area: "Tripoli",
+    area: "Ashir El Dayeh St, Dam w Farez, Tripoli",
     cuisine: "Lebanese · mezze & grills",
     rating: 4.4,
     reviews: 1721,
     phone: "76 838 000",
     email: "baytnavenue@gmail.com",
     note: "Dam w Farez-style menu; large garden seating."
-  },
-  {
-    name: "Ahwet Zeitouna",
-    city: "Batroun",
-    area: "Batroun old souks",
-    cuisine: "Lebanese café · breakfast & mezze",
-    rating: 4.5,
-    reviews: 803,
-    phone: "81 844 877",
-    email: "Ahwetzeitouna@afkarholding.co",
-    note: "Runs on Instagram; part of Afkar Holding."
   },
   {
     name: "Al Ferdaws",
@@ -520,17 +659,6 @@ const RESTAURANTS = [
     note: "Highest-rated kitchen on this list; booking runs through Instagram."
   },
   {
-    name: "BUCO",
-    city: "Beirut",
-    area: "Gouraud St, Saifi Village, Beirut",
-    cuisine: "Burgers · cocktail bar",
-    rating: 4.5,
-    reviews: 516,
-    phone: "03 843 474",
-    email: null,
-    note: "No. 39 on MENA’s 50 Best Restaurants 2026 — and no website at all."
-  },
-  {
     name: "Chez Maguy",
     city: "Batroun",
     area: "Bahsa St, Makaad el Mir, Batroun",
@@ -550,7 +678,7 @@ const RESTAURANTS = [
     reviews: 479,
     phone: "76 808 392",
     email: null,
-    note: "Facebook and Instagram only."
+    note: "Instagram and Facebook profiles are listed; no official website URL has been confirmed."
   },
   {
     name: "Akra",
@@ -597,17 +725,6 @@ const RESTAURANTS = [
     note: "Reservations by phone; Instagram only."
   },
   {
-    name: "Mosaic Restaurant",
-    city: "Beirut",
-    area: "Phoenicia Hotel, Beirut",
-    cuisine: "Lebanese buffet · all-day dining",
-    rating: 4.6,
-    reviews: 168,
-    phone: "01 357 027",
-    email: "mosaic@phoenicia-ic.com",
-    note: "Listed only under the hotel; the restaurant has no page of its own."
-  },
-  {
     name: "Estephan Restaurant",
     city: "Broummana",
     area: "Achkar St, Broummana",
@@ -630,17 +747,6 @@ const RESTAURANTS = [
     note: "Facebook and Instagram only."
   },
   {
-    name: "TAJ Ehden",
-    city: "Ehden",
-    area: "Mist Hotel, Nabeh Mar Sarkis Rd, Ehden",
-    cuisine: "Lebanese · mezze & mashawi",
-    rating: 4.1,
-    reviews: 121,
-    phone: "79 111 551",
-    email: null,
-    note: "Valley views; guests book through the hotel."
-  },
-  {
     name: "Marinella Trattoria",
     city: "Beirut",
     area: "Mar Mikhael, Beirut",
@@ -661,11 +767,446 @@ const RESTAURANTS = [
     phone: "05 300 821",
     email: null,
     note: "Tiny review count but a Chouf institution — word of mouth only. Not the same brand as Kasr Fakhreddine."
+  },
+  {
+    name: "Le Chef",
+    city: "Beirut",
+    area: "Gouraud St, Gemmayzeh, Beirut",
+    cuisine: "Lebanese · home cooking",
+    rating: 4.8,
+    reviews: 1115,
+    phone: "01 445 373",
+    email: null,
+    note: "Gemmayzeh institution serving Lebanese home cooking; social listings and review sites only, no official website found."
+  },
+  {
+    name: "Em Nazih Achrafieh",
+    city: "Beirut",
+    area: "Furn El Hayek, opposite ABC, Achrafieh, Beirut",
+    cuisine: "Lebanese · mezze & daily plates",
+    rating: 4.4,
+    reviews: 2727,
+    phone: "03 008 835",
+    email: null,
+    note: "Neighbourhood Lebanese kitchen with mezze, daily plates and grills; Instagram and Facebook only, no official website found."
+  },
+  {
+    name: "Sett Deni",
+    city: "Beirut",
+    area: "Ain El Mraisseh, facing Warwick Hotel, Beirut",
+    cuisine: "Lebanese · seaside fine dining",
+    rating: 4.6,
+    reviews: 417,
+    phone: "78 754 263",
+    email: null,
+    note: "Seafront Lebanese all-day restaurant; Instagram and Facebook only, no official website found."
+  },
+  {
+    name: "Beit El Mina",
+    city: "Tripoli",
+    area: "Al Mina old district, Tripoli",
+    cuisine: "Lebanese · breakfast & seasonal plates",
+    rating: 4.8,
+    reviews: 265,
+    phone: "81 454 698",
+    email: null,
+    note: "Reservation-only restaurant in Mina's old alleys; Instagram and Facebook only, no official website found."
+  },
+  {
+    name: "Feniqia",
+    city: "Byblos",
+    area: "Place de la Citadelle, Byblos",
+    cuisine: "Lebanese · Mediterranean",
+    rating: 4.5,
+    reviews: 2006,
+    phone: "09 540 444",
+    email: null,
+    note: "Contemporary Lebanese restaurant beside the Citadel; menu listings and social profiles only, no official website found."
+  },
+  {
+    name: "Abou Joseph",
+    city: "Byblos",
+    area: "Al Mina Road, Byblos",
+    cuisine: "Lebanese · mezze & grills",
+    rating: 4.7,
+    reviews: 569,
+    phone: "03 798 269",
+    email: null,
+    note: "Lebanese mezze, grills and catering with a Byblos branch; Instagram and Facebook only, no official website found."
+  },
+  {
+    name: "Toutia",
+    city: "Batroun",
+    area: "Sayde Street, Batroun",
+    cuisine: "Seafood · Mediterranean",
+    rating: 4.4,
+    reviews: 542,
+    phone: "71 757 170",
+    email: null,
+    note: "Seafood restaurant in Batroun with a seasonal menu; Instagram and Facebook only, no official website found."
+  },
+  {
+    name: "Georges Maalouf",
+    city: "Batroun",
+    area: "Batroun old souk, Batroun",
+    cuisine: "Seafood sandwiches · snack",
+    rating: 4.5,
+    reviews: 220,
+    phone: "03 743 524",
+    email: null,
+    note: "Corner seafood sandwicheria in the old souk serving the day's catch; no official website found."
+  },
+  {
+    name: "Dannoun",
+    city: "Tripoli",
+    area: "Azmi Street, Tripoli",
+    cuisine: "Lebanese · hummus, foul & fatteh",
+    rating: 4.3,
+    reviews: 669,
+    phone: "06 433 987",
+    email: null,
+    note: "Tripoli breakfast institution since 1949, known for hummus, foul and fatteh; Instagram only, no official website found."
+  },
+  {
+    name: "Jedo Abou Ali",
+    city: "Tripoli",
+    area: "Dam w Farez, Tripoli",
+    cuisine: "Lebanese · grills & breakfast",
+    rating: 4.9,
+    reviews: 77,
+    phone: "06 413 415",
+    email: null,
+    note: "Family-style Lebanese restaurant and grill in Dam w Farez; Facebook and TikTok only, no official website found."
+  },
+  {
+    name: "Le Gargotier",
+    city: "Broummana",
+    area: "Main road, Broummana",
+    cuisine: "French · bistro classics",
+    rating: 4.2,
+    reviews: 391,
+    phone: "03 343 254",
+    email: null,
+    note: "Family-run French bistro open since 1971; directory listings and social pages only, no official website found."
+  },
+  {
+    name: "Beit Abou Johnny",
+    city: "Ehden",
+    area: "Ehden village, Ehden",
+    cuisine: "Lebanese · guesthouse & home cooking",
+    rating: 4.6,
+    reviews: 209,
+    phone: "03 443 463",
+    email: null,
+    note: "Guesthouse and Lebanese restaurant in Ehden; Instagram and booking listings only, no official website found."
+  },
+  {
+    name: "Lekmi Zghertewiyi",
+    city: "Ehden",
+    area: "Ehden, Zgharta",
+    cuisine: "Lebanese · Zgharta home cooking",
+    rating: 4.7,
+    reviews: 85,
+    phone: "76 182 021",
+    email: null,
+    note: "Zgharta-style daily dishes, catering and dine-in; Instagram only, no official website found."
+  },
+  {
+    name: "Chez Wiss",
+    city: "Batroun",
+    area: "Batroun, Batroun",
+    cuisine: "Seafood · raw fish & mezze",
+    rating: 4.8,
+    reviews: 63,
+    phone: "03 420 382",
+    email: null,
+    note: "Small seafood kitchen known for raw fish and mezze; social profiles and booking listings only, no official website found."
   }
 ];
 
+const DEMO_PROFILES = {
+  "T-Marbouta": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/tmarbouta/",
+    menuSource: "https://menu.omegasoftware.ca/tmarbouta",
+    menuHighlights: "Kaakeh, Lebanese salads, cold and hot mezze, platters and grills, and Lebanese-style burgers.",
+    priceNote: "The menu book has prices copied from the linked Omega menu; reconfirm menu version, currency, and prices before use."
+  },
+  "Pierre & Friends": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/pierre.and.friends/",
+    menuSource: "https://www.instagram.com/pierre.and.friends/",
+    menuHighlights: "Seafood such as shrimp fatteh, calamari, whole fish, octopus, and ceviche; mezze, pub plates, fondue, and drinks. Catch is seasonal.",
+    priceNote: "No prices are supplied in the menu book; do not invent or estimate them."
+  },
+  "Baytna": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "The app record is for the Tripoli restaurant; a Baytna Express site belongs to a separate delivery branch and is not confirmed as this venue’s site.",
+    addressNote: "The official account associates Baytna with Tripoli’s Dam w Farez branch; confirm the full street address.",
+    socialUrl: "https://www.instagram.com/baytna.restaurant/",
+    menuSource: "https://web.dinestyapp.com/",
+    menuHighlights: "Fatteh and breakfast plates, foul, mezze, kebbeh, charcoal grills, lamb chops, taouk, and regional specialties.",
+    priceNote: "Some menu-book prices are third-party approximations; omit prices unless the restaurant confirms them."
+  },
+  "Al Ferdaws": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/alferdawsehden/",
+    menuSource: "https://www.instagram.com/alferdawsehden/",
+    menuHighlights: "Kebbeh Zghartawiyeh, kafta with pomegranate molasses, kebbeh bil laban, Lebanese mezze, and seasonal fruit.",
+    priceNote: "No published prices confirmed; do not repeat third-party spend estimates as menu prices."
+  },
+  "Locanda A La Granda": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/locandaalagranda/",
+    menuSource: "https://www.instagram.com/locandaalagranda/",
+    menuHighlights: "Red hummus, chicken osmalliyeh, marinated chicken, and reworked mezze, according to the existing menu-book notes.",
+    priceNote: "No confirmed prices supplied."
+  },
+  "LMATBAKH": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    demoUrl: "demos/lmatbakh/index.html",
+    socialUrl: "https://www.instagram.com/lmatbakh.lb/",
+    menuSource: "https://www.instagram.com/lmatbakh.lb/",
+    menuHighlights: "Rotating modern Lebanese plates including reworked fattoush, warak enab, falafel schnitzel, arayes kafta, and chef’s-table dishes.",
+    priceNote: "Menus and formats rotate; no current prices confirmed."
+  },
+  "Chez Maguy": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/chezmaguy/",
+    menuSource: "https://www.instagram.com/chezmaguy/",
+    menuHighlights: "Seafood and daily catch, calamari, octopus, fish kebbeh, shrimp, and casual Lebanese mezze; seasonal availability matters.",
+    priceNote: "No verified prices supplied; confirm prices with the venue before using any."
+  },
+  "The Wooden Cellar": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "A website was mentioned in third-party search results but its address was not confirmed; verify the official web presence before outreach.",
+    socialUrl: "https://www.instagram.com/thewoodencellar/",
+    menuSource: "https://www.instagram.com/thewoodencellar/",
+    menuHighlights: "Italian and French dishes including truffle pasta, linguine, ravioli, pizza, sharing plates, cheese fondue, and raclette.",
+    priceNote: "No confirmed current prices supplied."
+  },
+  "Akra": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "The app record refers to the Al Koura Square restaurant; confirm its current branch and official web presence before outreach.",
+    socialUrl: "https://www.instagram.com/akra.lb/",
+    menuSource: "https://www.instagram.com/akra.lb/",
+    menuHighlights: "Breakfast specialties include foul, hummus, fatteh, maliziyeh, eggs, sfiha, and fresh bread; confirm branch-specific menu.",
+    priceNote: "Existing menu-book estimates are not confirmed current prices; omit unless verified."
+  },
+  "Chez Walid": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/chezwalidrestaurant/",
+    menuSource: "https://www.instagram.com/chezwalidrestaurant/",
+    menuHighlights: "Seafood and fish mezze, whole grilled or fried fish, shrimp, octopus, tabbouleh, fattoush, and hummus.",
+    priceNote: "No confirmed prices supplied."
+  },
+  "Seza — Bistro Arménien": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website or profile URL confirmed in the current app record; re-check before outreach.",
+    socialUrl: "",
+    menuSource: "https://web.dinestyapp.com/",
+    menuHighlights: "Armenian-Lebanese plates including manti, sujok, lahmajun, su boerek, yogurt kebab, and frike with kavourma.",
+    priceNote: "No confirmed prices supplied."
+  },
+  "Casablanca": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/casablancabeirut/",
+    menuSource: "https://www.instagram.com/casablancabeirut/",
+    menuHighlights: "Mediterranean plates with Asian and French touches: calamari, summer rolls, gyoza, fish of the day, pasta, octopus, sashimi, and carpaccio.",
+    priceNote: "Menu is described as seasonal; no confirmed prices supplied."
+  },
+  "Estephan Restaurant": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/estephan.lb/",
+    menuSource: "https://www.instagram.com/estephan.lb/",
+    menuHighlights: "Lebanese mezze, shawarma rolls, shrimp fatteh, shish barak, grills, fresh fish, and Em Estephan dessert, according to the existing menu-book notes.",
+    priceNote: "No confirmed prices supplied."
+  },
+  "BABBALUCI": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No standalone official website confirmed in the current app record; re-check before outreach.",
+    socialUrl: "https://www.instagram.com/babbalucibeirut/",
+    menuSource: "https://www.instagram.com/babbalucibeirut/",
+    menuHighlights: "Contemporary Italian sourdough pizza and pasta, including Margherita, Tartufo Nero, Pesto Stracciatella, and Gamberi Linguini.",
+    priceNote: "Existing menu-book prices are third-party approximations; do not publish without checking the restaurant’s current menu."
+  },
+  "Marinella Trattoria": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "A current menu and booking page appears on Plate; a standalone official site was not confirmed. Verify before outreach.",
+    socialUrl: "https://www.instagram.com/marinella_trattoria/",
+    menuSource: "https://www.plate-app.com/",
+    menuHighlights: "Italian trattoria plates including linguine alle vongole, paccheri bolognese, ravioli, rigatoni alla vodka, piccata, bruschetta burrata, and tiramisu.",
+    priceNote: "No confirmed current prices supplied; menu may rotate."
+  },
+  "Fakhreddine Breakfast": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official website or social profile URL confirmed in the current app record; verify the listing and branch before outreach.",
+    socialUrl: "",
+    menuSource: "https://www.nogarlicnoonions.com/",
+    menuHighlights: "The existing app’s breakfast notes mention foul, fatteh, fresh vegetables, jams, and fruit; verify directly with the restaurant.",
+    priceNote: "No menu or prices confirmed."
+  },
+  "Le Chef": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; listings and social profiles only.",
+    socialUrl: "",
+    menuSource: "https://restaurantguru.com/Le-Chef-Beirut",
+    menuHighlights: "Lebanese home cooking including hummus with pine nuts, mezze, daily platters, grilled meats, and sandwiches; confirm the current menu with the venue.",
+    priceNote: "No current published prices confirmed; verify with the restaurant."
+  },
+  "Em Nazih Achrafieh": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and Facebook only.",
+    socialUrl: "https://www.instagram.com/emnazihachrafieh/",
+    menuSource: "https://web.dinestyapp.com/restaurant/em-nazih",
+    menuHighlights: "Lebanese mezze, foul, saj cheese, hummus, skin-on fries, daily plates, and grills according to listing research; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Sett Deni": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and Facebook only.",
+    socialUrl: "https://www.instagram.com/settdeni.beirut/",
+    menuSource: "https://web.dinestyapp.com/restaurant/sett-deni",
+    menuHighlights: "Lebanese breakfast and all-day plates including mixed Lebanese breakfast, cheese, kaake labneh, Lebanese pizza, mezze, and seafood; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Beit El Mina": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and Facebook only.",
+    socialUrl: "https://www.instagram.com/beit.el.mina/",
+    menuSource: "https://web.dinestyapp.com/restaurant/beit-el-mina",
+    menuHighlights: "Lebanese sharing plates, breakfast, and seasonal dishes in the Mina old district; menu changes and is reservation-based. Verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Feniqia": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; menu listings and social profiles only.",
+    socialUrl: "",
+    menuSource: "https://menu.omegasoftware.ca/feniqia",
+    menuHighlights: "Lebanese and Mediterranean mezze and grills including zaatar bil taboune, fattouch, labneh, and garlic cheese bread according to listing research; verify current menu.",
+    priceNote: "No confirmed current prices supplied; verify with the restaurant."
+  },
+  "Abou Joseph": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and Facebook only.",
+    socialUrl: "https://www.instagram.com/aboujoseph_restaurant/",
+    menuSource: "https://web.dinestyapp.com/restaurant/abou-joseph",
+    menuHighlights: "Lebanese mezze and grills including vegetable platter, asbe naye balade, cheese sambousek, tawouk platter, and mixed grill; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Toutia": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and Facebook only.",
+    socialUrl: "https://www.instagram.com/toutiarestaurant/",
+    menuSource: "https://web.dinestyapp.com/restaurant/toutia",
+    menuHighlights: "Seafood plates including batlimos, fattouch, boiled shrimp, shrimp provençal, calamari, and squid; menu rotates with the catch.",
+    priceNote: "Third-party menu prices are not confirmed current; verify with the venue."
+  },
+  "Georges Maalouf": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; directory listings only.",
+    socialUrl: "",
+    menuSource: "https://www.tasteandflavors.com/georges-maalouf-sandwiches/",
+    menuHighlights: "Seafood sandwiches from the day's catch, with calamari and octopus sandwiches named in food coverage; no fixed menu published.",
+    priceNote: "No current published prices confirmed; verify with the venue."
+  },
+  "Dannoun": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram only.",
+    socialUrl: "https://www.instagram.com/restaurantdannoun/",
+    menuSource: "https://web.dinestyapp.com/restaurant/dannoun",
+    menuHighlights: "Tripolitan breakfast dishes including hummus blahme, fatte foul, manakeesh jebneh, foul btahini, maliziyeh, and yassriyeh; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Jedo Abou Ali": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Facebook, TikTok, and menu listings only.",
+    socialUrl: "https://www.facebook.com/p/Jedo-Abou-Ali-61589358015163/",
+    menuSource: "https://omegapos.com/restaurants/menu/jedo-abou-ali-41e0100b84",
+    menuHighlights: "Lebanese breakfast and grill plates including hummus, fattoush, raw kebbeh, fries, kebab, and mixed grills; verify current items and prices.",
+    priceNote: "No confirmed current prices supplied; verify with the venue."
+  },
+  "Le Gargotier": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; directory and review listings only.",
+    socialUrl: "",
+    menuSource: "https://le-gargotier-restaurant.wheree.com/menu",
+    menuHighlights: "French bistro classics including onion tart, warm goat cheese salad, and filet cordon bleu according to review and menu listings; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Beit Abou Johnny": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram and booking listings only.",
+    socialUrl: "https://www.instagram.com/beitaboujohnny/",
+    menuSource: "https://web.dinestyapp.com/restaurant/beit-abou-johnny",
+    menuHighlights: "Lebanese home cooking including fattoush, hommos, kebbeh nayye, and fries according to listing research; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Lekmi Zghertewiyi": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram only.",
+    socialUrl: "https://www.instagram.com/lekmizghertewiyi.lb/",
+    menuSource: "https://web.dinestyapp.com/restaurant/lekmi-zghertewiyi",
+    menuHighlights: "Zgharta-style Lebanese cooking including hummus, marrows, tabbouleh, taouk, daily dishes, and catering; verify current items.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  },
+  "Chez Wiss": {
+    siteStatus: "none",
+    officialUrl: "",
+    officialUrlNote: "No official standalone website found in current research; Instagram, TikTok, and booking listings only.",
+    socialUrl: "https://www.instagram.com/chezwissbatroun/",
+    menuSource: "https://web.dinestyapp.com/restaurant/chez-wiss",
+    menuHighlights: "Seafood and mezze including rocca salad, raw fish, crab salad, and seafood plates; confirm the day's catch and current menu.",
+    priceNote: "No confirmed prices supplied; confirm with the venue."
+  }
+};
+
 const rowsEl = document.getElementById("rows");
 const cardsEl = document.getElementById("cards");
+const tableEl = document.getElementById("table");
+const emptyState = document.getElementById("emptyState");
+const emptyStateText = document.getElementById("emptyStateText");
+const clearSearchFiltersBtn = document.getElementById("clearSearchFilters");
+const resultStatus = document.getElementById("resultStatus");
+const toTopBtn = document.getElementById("toTop");
 const qEl = document.getElementById("q");
 const filterPanel = document.getElementById("filterPanel");
 const filterToggle = document.getElementById("filterToggle");
@@ -673,6 +1214,7 @@ const filterSummary = document.getElementById("filterSummary");
 const cityChipsEl = document.getElementById("cityChips");
 const ratingChipsEl = document.getElementById("ratingChips");
 const reviewChipsEl = document.getElementById("reviewChips");
+const statusChipsEl = document.getElementById("statusChips");
 const emailChipEl = document.getElementById("emailChip");
 const cityListEl = document.getElementById("cityList");
 const addPanel = document.getElementById("addPanel");
@@ -684,12 +1226,152 @@ const dashTotal = document.getElementById("dashTotal");
 const dashEmail = document.getElementById("dashEmail");
 const dashStages = document.getElementById("dashStages");
 const dashConversion = document.getElementById("dashConversion");
+const trendRanges = document.getElementById("trendRanges");
+const trendCopy = document.getElementById("trendCopy");
+const trendChart = document.getElementById("trendChart");
+const channelBreakdown = document.getElementById("channelBreakdown");
+const cityBreakdown = document.getElementById("cityBreakdown");
+const ratingBreakdown = document.getElementById("ratingBreakdown");
+let trendRange = "7d";
 const composerBackdrop = document.getElementById("composerBackdrop");
 const composerTitle = document.getElementById("composerTitle");
 const composerHint = document.getElementById("composerHint");
 const composerForm = document.getElementById("composerForm");
 const composerError = document.getElementById("composerError");
 const composerCancel = document.getElementById("composerCancel");
+const promptStatus = document.getElementById("promptStatus");
+const expandedLogIds = new Set();
+let demoPromptTemplatePromise = null;
+const promptCopyTimers = new Map();
+
+document.addEventListener("toggle", e => {
+  const details = e.target;
+  if (!(details instanceof Element) || !details.matches("details.log")) return;
+  const wrap = details.closest("[data-log]");
+  if (!wrap) return;
+  if (details.open) expandedLogIds.add(wrap.dataset.log);
+  else expandedLogIds.delete(wrap.dataset.log);
+}, true);
+
+function profileFor(r){
+  return r.custom ? {} : (DEMO_PROFILES[r.name] || {});
+}
+
+function buildRestaurantBrief(r){
+  const profile = profileFor(r);
+  const crmNotes = entryFor(r.id).notes.trim();
+  const area = [r.area, r.city].filter(Boolean).join(", ") || "Not recorded";
+  const mapSearch = "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent([r.name, area, "Lebanon"].filter(Boolean).join(" "));
+  const addressDetails = profile.addressNote
+    ? profile.addressNote + " Prospect location field: " + area + "."
+    : "Exact address/pin not independently verified. Location lead: " + area + ".";
+  const mapDetails = profile.mapUrl
+    ? "Official map link: " + profile.mapUrl
+    : "Google Maps search (not a verified pin): " + mapSearch;
+  const webPresence = profile.officialUrl
+    ? profile.officialUrl + " — " + (profile.officialUrlNote || "Confirm this is the current official page.")
+    : (profile.officialUrlNote || "No official web presence has been confirmed; check before outreach.");
+  const social = profile.socialUrl
+    ? profile.socialUrl + " (profile surfaced in the app research; confirm ownership before use)"
+    : "No official social profile URL confirmed in the app.";
+  const menuFacts = profile.menuHighlights
+    ? profile.menuHighlights + " These are existing menu-book research notes, not owner-confirmed facts."
+    : "No menu highlights recorded; verify from the restaurant's own current source.";
+  const sourceLinks = [profile.menuSource, profile.officialUrl, profile.socialUrl]
+    .filter(Boolean).filter((url, index, all) => all.indexOf(url) === index);
+
+  return [
+    "## Restaurant brief — pre-filled from the GMO Web Resto prospect app",
+    "",
+    "- Restaurant/café name: " + (r.name || "Not recorded"),
+    "- City and area: " + area + " (from the prospect record; verify exact location).",
+    "- Cuisine / venue type: " + (r.cuisine || "Not recorded") + " (prospect-record category; verify before public use).",
+    "- Verified description or story: No owner-approved description is stored. Internal lead note only—do not quote directly without verification: " + (r.note || "None recorded."),
+    "- Internal CRM outreach notes (not public copy; verify before use): " + (crmNotes || "None recorded."),
+    "- Verified address and map link: " + addressDetails + " " + mapDetails,
+    "- Verified phone / WhatsApp / email: Phone on file: " + (r.phone || "not recorded") + ". WhatsApp availability is not independently confirmed. Public email on file: " + (r.email || "none recorded") + ". Reconfirm all contact details before use.",
+    "- Verified hours: " + (profile.hoursNote || "Not independently verified in the prospect file; do not publish hours until checked against a current first-party source."),
+    "- Verified menu items and source for each: " + menuFacts + (profile.menuSource ? " Menu/source reference in the app: " + profile.menuSource : ""),
+    "- Confirmed prices and source (or “none”): " + (profile.priceNote || "No confirmed prices supplied. Do not invent prices; verify current prices with the restaurant."),
+    "- Official social links: " + social,
+    "- Current official web presence: " + webPresence,
+    "- Supplied logo and image asset paths (or “none”): None supplied in the prospect app. Check image ownership and permission before using venue imagery.",
+    "- Languages needed (default: English and Arabic): English and Arabic; have Lebanese Arabic reviewed before publication.",
+    "- Brand or visual cues supplied by the owner: None supplied. Inspect current first-party pages for reference, but do not copy logos or another website.",
+    "- Any details that must not appear: Do not claim the venue has no website, do not state unverified hours, menu availability, addresses, prices, awards, reviews, or contact methods, and do not present this private concept as an official or launched site.",
+    "- Research links: " + (sourceLinks.length ? sourceLinks.join(" | ") : "No source URL recorded.")
+  ].join("\n");
+}
+
+async function getDemoPromptTemplate(){
+  if (!demoPromptTemplatePromise) {
+    demoPromptTemplatePromise = fetch("restaurant-demo-prompt.md")
+      .then(response => {
+        if (!response.ok) throw new Error("Prompt template could not be loaded.");
+        return response.text();
+      })
+      .then(text => {
+        if (!text.includes("{{RESTAURANT_BRIEF}}")) throw new Error("Prompt template is missing its restaurant brief slot.");
+        return text;
+      })
+      .catch(error => {
+        demoPromptTemplatePromise = null;
+        throw error;
+      });
+  }
+  return demoPromptTemplatePromise;
+}
+
+async function copyPromptText(text){
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch (e) { /* try the local copy fallback */ }
+  }
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.left = "-9999px";
+  document.body.appendChild(field);
+  field.select();
+  const copied = document.execCommand("copy");
+  field.remove();
+  if (!copied) throw new Error("Clipboard copy failed.");
+}
+
+function promptCopyFeedback(id, label, success){
+  const buttons = [...document.querySelectorAll("[data-copy-prompt]")]
+    .filter(button => Number(button.dataset.copyPrompt) === id);
+  buttons.forEach(button => {
+    button.textContent = label;
+    button.classList.toggle("is-copied", success);
+  });
+  promptStatus.textContent = success ? "Website demo prompt copied." : "Could not copy the prompt. Try again in a secure browser.";
+  if (promptCopyTimers.has(id)) clearTimeout(promptCopyTimers.get(id));
+  promptCopyTimers.set(id, setTimeout(() => {
+    buttons.forEach(button => {
+      button.textContent = "Copy prompt";
+      button.classList.remove("is-copied");
+    });
+    promptCopyTimers.delete(id);
+  }, success ? 1800 : 2600));
+}
+
+async function copyRestaurantPrompt(id){
+  const restaurant = RESTAURANTS.find(item => item.id === id);
+  if (!restaurant) return;
+  try {
+    const template = await getDemoPromptTemplate();
+    const prompt = template.replace("{{RESTAURANT_BRIEF}}", () => buildRestaurantBrief(restaurant));
+    await copyPromptText(prompt);
+    promptCopyFeedback(id, "Copied", true);
+  } catch (error) {
+    promptCopyFeedback(id, "Copy failed", false);
+  }
+}
 
 const RATING_BANDS = [
   { key: "45plus", label: "4.5+", test: r => r.rating != null && r.rating >= 4.5 },
@@ -707,6 +1389,7 @@ const filters = {
   cities: new Set(),
   ratings: new Set(),
   volumes: new Set(),
+  statuses: new Set(),
   hasEmail: false
 };
 
@@ -716,17 +1399,19 @@ function pillClass(r){
   return "rating-pill low";
 }
 
-function localDigits(p){
-  const digits = String(p || "").replace(/[^0-9]/g, "");
-  return digits.indexOf("961") === 0 ? digits.slice(3) : digits;
+function localPhoneDigits(p){
+  let digits = String(p || "").replace(/[^0-9]/g, "");
+  if (digits.indexOf("00961") === 0) digits = digits.slice(5);
+  else if (digits.indexOf("961") === 0 && digits.length > 8) digits = digits.slice(3);
+  return digits.replace(/^0/, "");
 }
 
 function telHref(p){
-  return "+961" + localDigits(p).replace(/^0/, "");
+  return "+961" + localPhoneDigits(p);
 }
 
 function digitsIntl(p){
-  return "961" + localDigits(p).replace(/^0/, "");
+  return "961" + localPhoneDigits(p);
 }
 
 const RTL_START = "\u202B";
@@ -745,14 +1430,49 @@ function bilingual(en, ar){
     "العربية:\n" + rtlBlock(ar);
 }
 
-function openerText(name){
-  const en = "Hello, this is GMO Web Resto. We came across " + name + " on Google and would like to offer you a simple website for the restaurant, with your menu and prices.";
-  const ar = "مرحباً، معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم موقع إلكتروني بسيط للمطعم مع المنيو والأسعار.";
+function hasKnownWebsite(r){
+  return profileFor(r).siteStatus === "website";
+}
+
+function openerText(name, existingSite){
+  const en = existingSite
+    ? "Hello, this is GMO Web Resto. We came across " + name + " online and would like to offer a fresh website concept for the restaurant, with your menu and contact details."
+    : "Hello, this is GMO Web Resto. We came across " + name + " on Google and would like to offer a simple website concept for the restaurant, with your menu and contact details.";
+  const ar = existingSite
+    ? "مرحباً، معكم من GMO Web Resto. تعرّفنا على مطعم " + name + " عبر الإنترنت، وحبّينا نعرض عليكم فكرة موقع إلكتروني جديدة للمطعم مع المنيو ووسائل التواصل."
+    : "مرحباً، معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم فكرة موقع إلكتروني بسيط للمطعم مع المنيو ووسائل التواصل.";
   return bilingual(en, ar);
 }
 
 function waLink(r){
-  return "https://wa.me/" + digitsIntl(r.phone) + "?text=" + encodeURIComponent(openerText(r.name));
+  return "https://wa.me/" + digitsIntl(r.phone) + "?text=" + encodeURIComponent(openerText(r.name, hasKnownWebsite(r)));
+}
+
+function siteBadge(r){
+  if (r.custom) {
+    return '<span class="site-flag site-unchecked">Site not researched</span>';
+  }
+  const profile = DEMO_PROFILES[r.name];
+  if (!profile || profile.siteStatus === "check") {
+    const title = profile && profile.officialUrlNote ? ' title="' + esc(profile.officialUrlNote) + '"' : "";
+    return '<span class="site-flag site-check"' + title + '>Site status to verify</span>';
+  }
+  if (profile.siteStatus === "none") {
+    return '<span class="site-flag site-unchecked" title="' + esc(profile.officialUrlNote) + '">No website found</span>';
+  }
+  const label = profile.siteStatus === "website" ? "Website found" :
+    profile.siteStatus === "parent" ? "Hotel page found" : "Menu page found";
+  return '<span class="site-flag site-found" title="' + esc(profile.officialUrlNote) + '">' + label + '</span>';
+}
+
+function promptButton(r){
+  return '<button class="btn prompt-copy" type="button" data-copy-prompt="' + r.id + '" aria-label="Copy website demo prompt for ' + esc(r.name) + '">Copy prompt</button>';
+}
+
+function demoButton(r){
+  const demoUrl = profileFor(r).demoUrl;
+  if (!demoUrl) return "";
+  return '<a class="btn demo-link" href="' + esc(demoUrl) + '" aria-label="Open website demo for ' + esc(r.name) + '">Open demo</a>';
 }
 
 function contactBlock(r){
@@ -789,24 +1509,34 @@ function formatWhen(value){
 }
 
 function contactLabel(entry){
-  if (!entry.contactAt) return { text: "Not contacted yet", on: false };
-  return {
-    text: "Last contact: " + formatWhen(entry.contactAt) + (entry.contactChannel ? " · " + entry.contactChannel : ""),
-    on: true
-  };
+  if (!entry.contactAt) return { text: "Not contacted yet", on: false, unconfirmed: false };
+  const when = formatWhen(entry.contactAt) + (entry.contactChannel ? " · " + entry.contactChannel : "");
+  if (entry.status === "New") {
+    return { text: "Attempt logged: " + when + " — not yet confirmed", on: false, unconfirmed: true };
+  }
+  return { text: "Last contact: " + when, on: true, unconfirmed: false };
 }
 
-function emailSubject(name){
-  return "A website for " + name + " — GMO Web Resto";
+function emailSubject(r){
+  return (hasKnownWebsite(r) ? "A fresh website concept for " : "A website concept for ") +
+    r.name + " — GMO Web Resto";
 }
 
-function emailBody(name){
+function emailBody(r){
+  const name = r.name;
+  const existingSite = hasKnownWebsite(r);
+  const enIntro = existingSite
+    ? "This is GMO Web Resto. We came across " + name + " online and would like to offer a fresh website concept for the restaurant, with your menu and contact details."
+    : "This is GMO Web Resto. We came across " + name + " on Google and would like to offer a simple website concept for the restaurant, with your menu and contact details.";
+  const arIntro = existingSite
+    ? "معكم من GMO Web Resto. تعرّفنا على مطعم " + name + " عبر الإنترنت، وحبّينا نعرض عليكم فكرة موقع إلكتروني جديدة للمطعم مع المنيو ووسائل التواصل."
+    : "معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل، وحبّينا نعرض عليكم فكرة موقع إلكتروني بسيط للمطعم مع المنيو ووسائل التواصل.";
   const en = "Hello " + name + ",\n\n" +
-    "This is GMO Web Resto. We came across " + name + " on Google and couldn't find a website for the restaurant, so we'd like to offer you a simple website with your menu and prices.\n\n" +
+    enIntro + "\n\n" +
     "If you're interested, reply to this email or give us a call.\n\n" +
     "— GMO Web Resto";
   const ar = "مرحباً " + name + "،\n\n" +
-    "معكم من GMO Web Resto. شفنا مطعم " + name + " على غوغل وما لقينا إله موقع إلكتروني، وحبّينا نعرض عليكم موقع بسيط للمطعم مع المنيو والأسعار.\n\n" +
+    arIntro + "\n\n" +
     "إذا حاببين، ردّوا على هالإيميل أو اتصلوا فينا ومنكمّل مع بعض.\n\n" +
     "— GMO Web Resto";
   return bilingual(en, ar);
@@ -821,7 +1551,9 @@ function normalizeMessage(m){
     channel: m.channel,
     to: typeof m.to === "string" ? m.to : "",
     subject: typeof m.subject === "string" ? m.subject : "",
-    body: typeof m.body === "string" ? m.body : ""
+    body: typeof m.body === "string" ? m.body : "",
+    fromStatus: typeof m.fromStatus === "string" ? m.fromStatus : "",
+    toStatus: typeof m.toStatus === "string" ? m.toStatus : ""
   };
 }
 
@@ -833,36 +1565,62 @@ function pushMessage(entry, msg){
     channel: msg.channel || "",
     to: msg.to || "",
     subject: msg.subject || "",
-    body: msg.body || ""
+    body: msg.body || "",
+    fromStatus: msg.fromStatus || "",
+    toStatus: msg.toStatus || ""
   });
 }
 
 function logHtml(messages){
-  const items = messages.slice().reverse().map(m =>
-    '<li class="log-item">' +
+  const items = messages.slice().sort((a, b) => {
+    const aTime = Date.parse(a.at);
+    const bTime = Date.parse(b.at);
+    return (Number.isFinite(bTime) ? bTime : 0) - (Number.isFinite(aTime) ? aTime : 0);
+  }).map(m => {
+    const channel = String(m.channel).toLowerCase();
+    const removable = channel === "email" || channel === "whatsapp";
+    const toLabel = channel === "call" ? "Number: " : "To: ";
+    return '<li class="log-item">' +
       '<div class="log-head">' +
-        '<span class="log-channel log-' + esc(String(m.channel).toLowerCase()) + '">' + esc(m.channel) + '</span>' +
+        '<span class="log-channel log-' + esc(channel) + '">' + esc(m.channel) + '</span>' +
         '<span class="log-when">' + esc(formatWhen(m.at)) + '</span>' +
-        '<button class="log-remove" type="button" data-remove-msg="' + esc(m.id) + '" aria-label="Remove logged message">×</button>' +
+        (removable ? '<button class="log-remove" type="button" data-remove-msg="' + esc(m.id) + '" aria-label="Remove logged message">×</button>' : "") +
       '</div>' +
-      (m.to ? '<div class="log-to">To: ' + esc(m.to) + '</div>' : "") +
+      (m.to ? '<div class="log-to">' + toLabel + esc(m.to) + '</div>' : "") +
       (m.subject ? '<div class="log-subject">' + esc(m.subject) + '</div>' : "") +
       (m.body ? '<div class="log-body">' + esc(m.body) + '</div>' : "") +
-    '</li>'
-  ).join("");
-  return '<details class="log"><summary>Sent (' + messages.length + ')</summary>' +
+    '</li>';
+  }).join("");
+  return '<details class="log"><summary>Activity (' + messages.length + ')</summary>' +
     '<ul class="log-list">' + items + '</ul></details>';
 }
 
-function syncLogs(){
+function syncLogs(openIds){
+  const preserve = openIds || new Set(
+    [...document.querySelectorAll("[data-log]")]
+      .filter(el => el.querySelector("details.log[open]"))
+      .map(el => el.dataset.log)
+  );
   document.querySelectorAll("[data-log]").forEach(el => {
     const messages = entryFor(Number(el.dataset.log)).messages;
     el.innerHTML = messages.length ? logHtml(messages) : "";
+    if (preserve.has(el.dataset.log)) {
+      const details = el.querySelector("details.log");
+      if (details) details.open = true;
+    }
   });
 }
 
+function normalizeSearch(value){
+  return String(value || "")
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 function searchable(r){
-  return [r.name, r.city, r.area, r.cuisine, r.note].join(" ").toLowerCase();
+  const entry = entryFor(r.id);
+  return normalizeSearch([r.name, r.city, r.area, r.cuisine, r.note, r.phone, r.email, entry.notes].join(" "));
 }
 
 function ratingBandOf(r){
@@ -879,12 +1637,13 @@ function matchesFilters(r){
   if (filters.cities.size && !filters.cities.has(r.city)) return false;
   if (filters.ratings.size && !filters.ratings.has(ratingBandOf(r))) return false;
   if (filters.volumes.size && !filters.volumes.has(volumeBandOf(r))) return false;
+  if (filters.statuses.size && !filters.statuses.has(entryFor(r.id).status)) return false;
   if (filters.hasEmail && !r.email) return false;
   return true;
 }
 
 function visible(){
-  const q = qEl.value.trim().toLowerCase();
+  const q = normalizeSearch(qEl.value.trim());
   return RESTAURANTS
     .filter(matchesFilters)
     .filter(r => !q || searchable(r).includes(q))
@@ -892,7 +1651,7 @@ function visible(){
 }
 
 function activeFilterCount(){
-  return filters.cities.size + filters.ratings.size + filters.volumes.size + (filters.hasEmail ? 1 : 0);
+  return filters.cities.size + filters.ratings.size + filters.volumes.size + filters.statuses.size + (filters.hasEmail ? 1 : 0);
 }
 
 function renderFilterSummary(){
@@ -916,6 +1675,9 @@ function renderFilterSummary(){
   if (filters.volumes.size) {
     parts.push("Reviews: " + VOLUME_BANDS.filter(b => filters.volumes.has(b.key)).map(b => b.label).join(", "));
   }
+  if (filters.statuses.size) {
+    parts.push("Status: " + STATUSES.filter(s => filters.statuses.has(s)).join(", "));
+  }
   if (filters.hasEmail) parts.push("Has email");
 
   filterSummary.hidden = false;
@@ -923,6 +1685,32 @@ function renderFilterSummary(){
     '<span class="summary-label">Filtered by</span>' +
     parts.map(p => '<span class="summary-chip">' + esc(p) + '</span>').join("") +
     '<button class="btn summary-reset" type="button" id="resetFilters">Reset</button>';
+}
+
+function renderEmptyState(shown){
+  if (shown > 0) {
+    emptyState.hidden = true;
+    return;
+  }
+  const q = qEl.value.trim();
+  const count = activeFilterCount();
+  emptyStateText.textContent = q || count
+    ? "Try a different search term or remove some filters to see more prospects."
+    : "No restaurant prospects are saved in this browser yet.";
+  clearSearchFiltersBtn.hidden = !(q || count);
+  emptyState.hidden = false;
+}
+
+function clearSearchAndFilters(){
+  qEl.value = "";
+  filters.cities.clear();
+  filters.ratings.clear();
+  filters.volumes.clear();
+  filters.statuses.clear();
+  filters.hasEmail = false;
+  renderFilterUI();
+  render();
+  qEl.focus();
 }
 
 function renderFilterUI(){
@@ -939,6 +1727,10 @@ function renderFilterUI(){
 
   reviewChipsEl.innerHTML = VOLUME_BANDS.map(b =>
     '<button class="chip" type="button" data-filter-volume="' + b.key + '" aria-pressed="' + filters.volumes.has(b.key) + '">' + esc(b.label) + '</button>'
+  ).join("");
+
+  statusChipsEl.innerHTML = STATUSES.map(s =>
+    '<button class="chip" type="button" data-filter-status="' + esc(s) + '" aria-pressed="' + filters.statuses.has(s) + '">' + esc(s) + '</button>'
   ).join("");
 
   emailChipEl.setAttribute("aria-pressed", String(filters.hasEmail));
@@ -958,6 +1750,7 @@ function resetFilters(){
   filters.cities.clear();
   filters.ratings.clear();
   filters.volumes.clear();
+  filters.statuses.clear();
   filters.hasEmail = false;
   renderFilterUI();
   render();
@@ -972,7 +1765,9 @@ const STATUS_STYLES = {
   "Won": "st-won",
   "Lost": "st-lost"
 };
-const STORE_KEY = "gmo-web-resto.pipeline.v1";
+const STORE_KEY = "gmo-web-resto.pipeline.v2";
+const LEGACY_STORE_KEY = "gmo-web-resto.pipeline.v1";
+const LEGACY_ID_MAP = { 0:0, 1:1, 2:2, 4:3, 5:4, 6:5, 8:6, 9:7, 10:8, 11:9, 12:10, 13:11, 15:12, 16:13, 18:14, 19:15 };
 const CUSTOM_KEY = "gmo-web-resto.custom.v1";
 
 RESTAURANTS.forEach((r, i) => { r.id = i; });
@@ -1047,8 +1842,25 @@ function esc(s){
 function loadPipeline(){
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" ? parsed : {};
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    }
+    const legacyRaw = localStorage.getItem(LEGACY_STORE_KEY);
+    if (!legacyRaw) return {};
+    const legacy = JSON.parse(legacyRaw);
+    if (!legacy || typeof legacy !== "object") return {};
+    const migrated = {};
+    Object.keys(legacy).forEach(key => {
+      const id = Number(key);
+      if (Number.isInteger(id) && id >= 1000) {
+        migrated[id] = legacy[key];
+      } else if (Object.prototype.hasOwnProperty.call(LEGACY_ID_MAP, id)) {
+        migrated[LEGACY_ID_MAP[id]] = legacy[key];
+      }
+    });
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(migrated)); } catch (e) { /* keep migrated state in memory */ }
+    return migrated;
   } catch (e) {
     return {};
   }
@@ -1072,12 +1884,55 @@ function savePipeline(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(pipeline)); } catch (e) { /* storage unavailable: keep the session state */ }
 }
 
+function migrateLegacyContactEvents(){
+  let changed = false;
+  RESTAURANTS.forEach(r => {
+    const source = pipeline[r.id];
+    if (!source || typeof source !== "object" || typeof source.contactAt !== "string" || !source.contactAt) return;
+    if (!["Call", "WhatsApp", "Email"].includes(source.contactChannel)) return;
+
+    const contactTime = Date.parse(source.contactAt);
+    if (!Number.isFinite(contactTime)) return;
+    const messages = Array.isArray(source.messages) ? source.messages.map(normalizeMessage).filter(Boolean) : [];
+    const alreadyRecorded = messages.some(m => {
+      const eventTime = Date.parse(m.at);
+      return m.channel === source.contactChannel && Number.isFinite(eventTime) && Math.abs(eventTime - contactTime) < 10000;
+    });
+    if (alreadyRecorded) return;
+
+    const to = source.contactChannel === "Email" ? (r.email || "") : (r.phone || "");
+    messages.push({
+      id: "legacy-contact-" + r.id + "-" + contactTime,
+      at: source.contactAt,
+      channel: source.contactChannel,
+      to: to,
+      subject: "",
+      body: ""
+    });
+    source.messages = messages;
+    pipeline[r.id] = source;
+    changed = true;
+  });
+  if (changed) savePipeline();
+}
+
+migrateLegacyContactEvents();
+
 function updateField(id, field, value){
   const entry = entryFor(id);
+  const previousStatus = entry.status;
   entry[field] = value;
+  if (field === "status" && previousStatus !== value) {
+    pushMessage(entry, {
+      channel: "Status",
+      body: "Status changed: " + previousStatus + " → " + value,
+      fromStatus: previousStatus,
+      toStatus: value
+    });
+  }
   pipeline[id] = entry;
   savePipeline();
-  if (field === "status") { syncBadges(); renderDashboard(); }
+  if (field === "status") { syncBadges(); syncContactStamps(); renderDashboard(); syncLogs(); }
 }
 
 function syncBadges(){
@@ -1086,20 +1941,30 @@ function syncBadges(){
     b.textContent = entry.status;
     b.className = "badge " + STATUS_STYLES[entry.status];
   });
+  document.querySelectorAll("select[data-status]").forEach(select => {
+    const entry = entryFor(Number(select.dataset.status));
+    if (select.value !== entry.status) select.value = entry.status;
+  });
 }
 
 function recordContact(id, channel){
   const entry = entryFor(id);
+  const restaurant = RESTAURANTS.find(x => x.id === id);
   entry.contactAt = new Date().toISOString();
   entry.contactChannel = channel || "";
-  if (channel === "WhatsApp") {
-    const r = RESTAURANTS.find(x => x.id === id);
-    if (r) pushMessage(entry, { channel: "WhatsApp", to: r.phone, body: openerText(r.name) });
+  if (restaurant && (channel === "Call" || channel === "WhatsApp")) {
+    pushMessage(entry, {
+      channel: channel,
+      to: restaurant.phone,
+      body: channel === "WhatsApp" ? openerText(restaurant.name, hasKnownWebsite(restaurant)) : ""
+    });
   }
   pipeline[id] = entry;
   savePipeline();
   syncContactStamps();
   syncLogs();
+  renderTrendChart();
+  renderBreakdown();
 }
 
 function removeMessage(restaurantId, messageId){
@@ -1108,13 +1973,18 @@ function removeMessage(restaurantId, messageId){
   pipeline[restaurantId] = entry;
   savePipeline();
   syncLogs();
+  renderTrendChart();
+  renderBreakdown();
 }
 
 function syncContactStamps(){
   document.querySelectorAll("[data-last]").forEach(el => {
-    const label = contactLabel(entryFor(Number(el.dataset.last)));
-    el.textContent = label.text;
+    const id = Number(el.dataset.last);
+    const label = contactLabel(entryFor(id));
+    el.innerHTML = esc(label.text) +
+      (label.unconfirmed ? '<button class="btn confirm-contact" type="button" data-confirm-contact="' + id + '">Confirm contacted</button>' : "");
     el.classList.toggle("has", label.on);
+    el.classList.toggle("unconfirmed", label.unconfirmed);
   });
 }
 
@@ -1145,8 +2015,305 @@ function stageCounts(){
   return counts;
 }
 
+const FUNNEL_RANK = { "Contacted": 1, "Replied": 2, "Meeting set": 3, "Won": 4 };
+
+function funnelLevelFor(r){
+  const entry = entryFor(r.id);
+  let level = 0;
+  const raiseStatus = status => {
+    const rank = FUNNEL_RANK[status];
+    if (rank) level = Math.max(level, rank);
+  };
+  raiseStatus(entry.status);
+  entry.messages.forEach(message => {
+    if (message.channel === "Status") {
+      raiseStatus(message.fromStatus);
+      raiseStatus(message.toStatus);
+      raiseStatus(trendStatusTarget(message));
+    }
+  });
+  return level;
+}
+
+function funnelCounts(){
+  const counts = { contacted: 0, replied: 0, won: 0 };
+  RESTAURANTS.forEach(r => {
+    const level = funnelLevelFor(r);
+    if (level >= 1) counts.contacted++;
+    if (level >= 2) counts.replied++;
+    if (level >= 4) counts.won++;
+  });
+  return counts;
+}
+
 function pct(part, whole){
   return whole > 0 ? Math.round((part / whole) * 100) + "%" : "—";
+}
+
+function startOfLocalDay(date){
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function startOfLocalWeek(date){
+  const start = startOfLocalDay(date);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return start;
+}
+
+function trendStatusTarget(event){
+  if (event.toStatus) return event.toStatus;
+  const prefix = "Status changed: ";
+  if (typeof event.body !== "string" || !event.body.startsWith(prefix)) return "";
+  const parts = event.body.slice(prefix.length).split(" → ");
+  return parts.length === 2 ? parts[1].trim() : "";
+}
+
+function collectTrendEvents(){
+  const events = [];
+  RESTAURANTS.forEach(r => {
+    entryFor(r.id).messages.forEach(message => {
+      const at = Date.parse(message.at);
+      if (!Number.isFinite(at)) return;
+      events.push({
+        at: at,
+        channel: message.channel,
+        toStatus: message.toStatus,
+        body: message.body
+      });
+    });
+  });
+  return events;
+}
+
+function trendBuckets(range, events, now){
+  const eventTimes = events.map(event => event.at).filter(Number.isFinite);
+  if (!eventTimes.length) return [];
+
+  const today = startOfLocalDay(now);
+  const rangeStart = range === "all"
+    ? startOfLocalDay(new Date(Math.min(...eventTimes)))
+    : new Date(today);
+  if (range !== "all") {
+    const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
+    rangeStart.setDate(rangeStart.getDate() - days + 1);
+  }
+  const rangeEnd = new Date(today);
+  rangeEnd.setDate(rangeEnd.getDate() + 1);
+
+  const buckets = [];
+  if (range === "7d") {
+    for (let i = 0; i < 7; i++) {
+      const start = new Date(rangeStart);
+      start.setDate(start.getDate() + i);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 1);
+      const label = start.toLocaleDateString("en-US", { weekday: "short" }) + " " + start.getDate();
+      const fullDate = start.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      buckets.push({ start: start.getTime(), end: end.getTime(), label: label, ariaLabel: fullDate, outreach: 0, replies: 0, wins: 0 });
+    }
+  } else {
+    const firstWeek = startOfLocalWeek(rangeStart);
+    const lastWeek = startOfLocalWeek(today);
+    for (let start = firstWeek; start <= lastWeek;) {
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      const lastDay = new Date(end);
+      lastDay.setDate(lastDay.getDate() - 1);
+      const label = start.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const ariaLabel = "Week of " + start.toLocaleDateString("en-US", { month: "long", day: "numeric" }) +
+        " to " + lastDay.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      buckets.push({ start: start.getTime(), end: end.getTime(), label: label, ariaLabel: ariaLabel, outreach: 0, replies: 0, wins: 0 });
+      start = end;
+    }
+  }
+
+  events.forEach(event => {
+    if (event.at < rangeStart.getTime() || event.at >= rangeEnd.getTime()) return;
+    const bucket = buckets.find(item => event.at >= item.start && event.at < item.end);
+    if (!bucket) return;
+    if (["Call", "WhatsApp", "Email"].includes(event.channel)) bucket.outreach++;
+    if (event.channel === "Status") {
+      const status = trendStatusTarget(event);
+      if (status === "Replied") bucket.replies++;
+      if (status === "Won") bucket.wins++;
+    }
+  });
+  return buckets;
+}
+
+function renderTrendChart(){
+  const rangePeriod = trendRange === "7d" ? "last 7 days" : trendRange === "30d" ? "last 30 days" : trendRange === "90d" ? "last 90 days" : "all time";
+  const granularity = trendRange === "7d" ? "Daily" : "Weekly";
+  trendCopy.textContent = granularity + " · " + rangePeriod + ". Outreach counts calls, WhatsApp and email; replies and wins count status changes.";
+  const events = collectTrendEvents();
+  const buckets = trendBuckets(trendRange, events, new Date());
+  const series = [
+    { key: "outreach", label: "Outreach" },
+    { key: "replies", label: "Replies" },
+    { key: "wins", label: "Wins" }
+  ];
+
+  if (!buckets.some(bucket => bucket.outreach || bucket.replies || bucket.wins)) {
+    trendChart.innerHTML = '<p class="trend-empty">No outreach, replies or wins recorded in this range yet.</p>';
+    return;
+  }
+
+  const maxValue = Math.max(1, ...buckets.flatMap(bucket => series.map(item => bucket[item.key])));
+  const tickStep = Math.max(1, Math.ceil(maxValue / 4));
+  const ticks = [...new Set([maxValue, maxValue - tickStep, maxValue - tickStep * 2, maxValue - tickStep * 3, 0])]
+    .filter(value => value >= 0).sort((a, b) => b - a);
+  const availableWidth = Math.max(280, Math.floor(trendChart.clientWidth || 640));
+  const width = buckets.length <= 7
+    ? availableWidth
+    : Math.max(availableWidth, buckets.length * 58 + 52);
+  const height = 220;
+  const left = 36;
+  const right = 22;
+  const top = 14;
+  const bottom = 34;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const xAt = index => buckets.length === 1
+    ? left + plotWidth / 2
+    : left + index * plotWidth / (buckets.length - 1);
+  const yAt = value => top + plotHeight - (value / maxValue) * plotHeight;
+
+  const grid = ticks.map(value => {
+    const y = yAt(value).toFixed(1);
+    return '<line class="trend-grid" x1="' + left + '" y1="' + y + '" x2="' + (width - right) + '" y2="' + y + '"></line>' +
+      '<text class="trend-axis-label" x="' + (left - 7) + '" y="' + (Number(y) + 3) + '" text-anchor="end">' + value + '</text>';
+  }).join("");
+
+  const xLabels = buckets.map((bucket, index) =>
+    '<text class="trend-axis-label" x="' + xAt(index).toFixed(1) + '" y="' + (height - 8) + '" text-anchor="middle">' + esc(bucket.label) + '</text>'
+  ).join("");
+
+  const lines = series.map(item => {
+    const points = buckets.map((bucket, index) => xAt(index).toFixed(1) + "," + yAt(bucket[item.key]).toFixed(1)).join(" ");
+    const circles = buckets.map((bucket, index) => {
+      const pointLabel = bucket.ariaLabel + " — " + item.label + ": " + bucket[item.key];
+      return '<circle class="trend-point ' + item.key + '" cx="' + xAt(index).toFixed(1) + '" cy="' + yAt(bucket[item.key]).toFixed(1) + '" r="3.5" tabindex="0" focusable="true" aria-label="' + esc(pointLabel) + '"><title>' +
+        esc(pointLabel) + '</title></circle>';
+    }).join("");
+    return '<polyline class="trend-series ' + item.key + '" points="' + points + '"></polyline>' + circles;
+  }).join("");
+
+  trendChart.innerHTML = '<svg class="trend-svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-labelledby="trendSvgTitle trendSvgDesc">' +
+    '<title id="trendSvgTitle">Pipeline trends, ' + rangePeriod + '</title>' +
+    '<desc id="trendSvgDesc">Outreach events, status changes to Replied, and status changes to Won over time. Hover or focus a point for its exact count.</desc>' +
+    grid + lines + xLabels + '</svg>';
+}
+
+const CHANNEL_ROWS = [
+  { channel: "Call", label: "Calls", color: "#8a8173" },
+  { channel: "WhatsApp", label: "WhatsApp", color: "#0f5132" },
+  { channel: "Email", label: "Email", color: "#2f4f74" }
+];
+
+function channelActivityCounts(){
+  const counts = {};
+  CHANNEL_ROWS.forEach(item => { counts[item.channel] = 0; });
+  RESTAURANTS.forEach(r => {
+    entryFor(r.id).messages.forEach(message => {
+      if (counts[message.channel] !== undefined) counts[message.channel]++;
+    });
+  });
+  return counts;
+}
+
+function renderChannelBreakdown(){
+  const counts = channelActivityCounts();
+  const total = CHANNEL_ROWS.reduce((sum, item) => sum + counts[item.channel], 0);
+  if (!total) {
+    channelBreakdown.innerHTML = '<p class="bdown-empty">No calls, WhatsApp messages or emails logged yet.</p>';
+    return;
+  }
+  channelBreakdown.innerHTML = CHANNEL_ROWS.map(item => {
+    const count = counts[item.channel];
+    const share = Math.round((count / total) * 100);
+    return '<div class="channel-row">' +
+      '<span class="channel-name">' + esc(item.label) + '</span>' +
+      '<span class="channel-bar" aria-hidden="true"><i style="width:' + share + '%;--channel-color:' + item.color + '"></i></span>' +
+      '<span class="channel-figure"><b>' + count + '</b> · ' + share + '%</span>' +
+    '</div>';
+  }).join("") +
+  '<p class="channel-total">Total logged activity: <b>' + total + '</b> across all leads.</p>';
+}
+
+function stageBreakdown(groups, keyFor){
+  const rows = groups.map(group => {
+    const stages = {};
+    STATUSES.forEach(status => { stages[status] = 0; });
+    return { key: group.key, label: group.label, total: 0, stages: stages };
+  });
+  const byKey = new Map(rows.map(row => [row.key, row]));
+  RESTAURANTS.forEach(r => {
+    const row = byKey.get(keyFor(r));
+    if (!row) return;
+    row.total++;
+    const status = entryFor(r.id).status;
+    if (row.stages[status] !== undefined) row.stages[status]++;
+  });
+  return rows;
+}
+
+function breakdownTableHtml(title, totalLabel, rows, emptyText){
+  const shown = rows.filter(row => row.total > 0);
+  if (!shown.length) return '<p class="bdown-empty">' + esc(emptyText) + '</p>';
+  const grandTotal = shown.reduce((sum, row) => sum + row.total, 0);
+  const totals = {};
+  STATUSES.forEach(status => {
+    totals[status] = shown.reduce((sum, row) => sum + row.stages[status], 0);
+  });
+
+  const head = '<tr>' +
+    '<th scope="col">' + esc(title) + '</th>' +
+    '<th scope="col">Leads</th>' +
+    STATUSES.map(status => '<th scope="col">' + esc(status) + '</th>').join("") +
+    '<th scope="col">Win rate</th>' +
+  '</tr>';
+
+  const body = shown.map(row =>
+    '<tr>' +
+      '<th scope="row">' + esc(row.label) + '</th>' +
+      '<td><b>' + row.total + '</b><span class="bdown-pct">' + pct(row.total, grandTotal) + '</span></td>' +
+      STATUSES.map(status => '<td>' + row.stages[status] + '</td>').join("") +
+      '<td>' + pct(row.stages["Won"], row.total) + '</td>' +
+    '</tr>'
+  ).join("");
+
+  const foot = '<tr>' +
+    '<th scope="row">' + esc(totalLabel) + '</th>' +
+    '<td><b>' + grandTotal + '</b><span class="bdown-pct">' + pct(grandTotal, grandTotal) + '</span></td>' +
+    STATUSES.map(status => '<td>' + totals[status] + '</td>').join("") +
+    '<td>' + pct(totals["Won"], grandTotal) + '</td>' +
+  '</tr>';
+
+  return '<table class="bdown-table">' +
+    '<caption class="sr-only">Lead stage, win count and win rate by ' + esc(title.toLowerCase()) + ', with totals and percentages of all leads.</caption>' +
+    '<thead>' + head + '</thead>' +
+    '<tbody>' + body + '</tbody>' +
+    '<tfoot>' + foot + '</tfoot>' +
+  '</table>';
+}
+
+function renderBreakdown(){
+  renderChannelBreakdown();
+
+  const cities = [...new Set(RESTAURANTS.map(r => r.city || "Other"))];
+  const cityRows = stageBreakdown(
+    cities.map(city => ({ key: city, label: city })),
+    r => r.city || "Other"
+  ).sort((a, b) => b.total - a.total || a.label.localeCompare(b.label));
+  cityBreakdown.innerHTML = breakdownTableHtml("City", "All cities", cityRows, "No leads to break down by city yet.");
+
+  const bandGroups = RATING_BANDS.map(band => ({ key: band.key, label: band.label }))
+    .concat([{ key: "unrated", label: "Unrated" }]);
+  const bandRows = stageBreakdown(bandGroups, r => {
+    const band = RATING_BANDS.find(item => item.test(r));
+    return band ? band.key : "unrated";
+  });
+  ratingBreakdown.innerHTML = breakdownTableHtml("Rating band", "All bands", bandRows, "No leads to break down by rating band yet.");
 }
 
 function renderDashboard(){
@@ -1163,12 +2330,13 @@ function renderDashboard(){
     '</div>'
   ).join("");
 
-  const contacted = counts["Contacted"];
-  const replied = counts["Replied"];
-  const won = counts["Won"];
+  const funnel = funnelCounts();
+  const contacted = funnel.contacted;
+  const replied = funnel.replied;
+  const won = funnel.won;
 
   dashConversion.innerHTML =
-    '<span class="conv-label">Conversion</span>' +
+    '<span class="conv-label" title="Only confirmed outreach counts: a lead reaches Contacted when its saved status is Contacted or a later stage, not merely when a call, WhatsApp or email button is pressed.">Confirmed stages</span>' +
     '<div class="conv-step"><b>' + contacted + '</b><span>Contacted</span></div>' +
     '<span class="conv-arrow" aria-hidden="true">→</span>' +
     '<div class="conv-step"><b>' + replied + '</b><span>Replied</span>' +
@@ -1176,10 +2344,16 @@ function renderDashboard(){
     '<span class="conv-arrow" aria-hidden="true">→</span>' +
     '<div class="conv-step"><b>' + won + '</b><span>Won</span>' +
       '<small>' + (replied ? pct(won, replied) + " of replied" : "—") + '</small></div>';
+  renderTrendChart();
+  renderBreakdown();
 }
 
 function render(){
   const list = visible();
+  const openLogIds = new Set(expandedLogIds);
+  [...document.querySelectorAll("[data-log]")]
+    .filter(el => el.querySelector("details.log[open]"))
+    .forEach(el => openLogIds.add(el.dataset.log));
 
   rowsEl.innerHTML = list.map(r => `
     <tr>
@@ -1187,9 +2361,11 @@ function render(){
         <div class="name">${esc(r.name)}</div>
         <div class="meta">${esc(r.cuisine)}</div>
         <div class="row-tools">
-          <span class="no-site">No website</span>
+          ${siteBadge(r)}
+          ${promptButton(r)}
+          ${demoButton(r)}
           ${r.custom ? '<span class="tag-added">Added by hand</span>' : ""}
-          ${r.custom ? `<button class="btn del" data-delete="${r.id}">Delete</button>` : ""}
+          ${r.custom ? `<button class="btn del" data-delete="${r.id}" aria-label="Delete ${esc(r.name)}">Delete</button>` : ""}
         </div>
         ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
       </td>
@@ -1213,15 +2389,25 @@ function render(){
         </div>
         ${ratingPill(r)}
       </div>
-      <div class="row"><span>Reviews</span><span>${r.reviews.toLocaleString("en-US")} · <span class="no-site">No website</span></span></div>
+      <div class="row-tools card-prompt-tools">
+        ${siteBadge(r)}
+        ${promptButton(r)}
+        ${demoButton(r)}
+      </div>
+      <div class="row"><span>Reviews</span><span>${r.reviews.toLocaleString("en-US")}</span></div>
       <div class="row"><span>Location</span><span style="text-align:right">${esc(r.area || r.city)}</span></div>
       <div class="contact card-contact">${contactBlock(r)}</div>
       <div class="row"><span>Email</span><span style="text-align:right">${emailCell(r)}</span></div>
       <div class="status-block">${statusBlock(r)}</div>
       ${r.note ? `<div class="note">${esc(r.note)}</div>` : ""}
-      ${r.custom ? `<div class="card-tools"><button class="btn del" data-delete="${r.id}">Delete restaurant</button></div>` : ""}
+      ${r.custom ? `<div class="card-tools"><button class="btn del" data-delete="${r.id}" aria-label="Delete ${esc(r.name)}">Delete restaurant</button></div>` : ""}
     </article>
   `).join("");
+
+  tableEl.hidden = list.length === 0;
+  cardsEl.hidden = list.length === 0;
+  renderEmptyState(list.length);
+  resultStatus.textContent = "Showing " + list.length + " of " + RESTAURANTS.length + " restaurants.";
 
   document.getElementById("statCount").textContent = RESTAURANTS.length;
   document.getElementById("statCities").textContent = new Set(RESTAURANTS.map(r => r.city)).size;
@@ -1230,10 +2416,20 @@ function render(){
 
   renderDashboard();
   syncContactStamps();
-  syncLogs();
+  syncLogs(openLogIds);
 }
 
 document.addEventListener("click", e => {
+  const confirmContact = e.target.closest("[data-confirm-contact]");
+  if (confirmContact) {
+    updateField(Number(confirmContact.dataset.confirmContact), "status", "Contacted");
+    return;
+  }
+  const copyPrompt = e.target.closest("[data-copy-prompt]");
+  if (copyPrompt) {
+    copyRestaurantPrompt(Number(copyPrompt.dataset.copyPrompt));
+    return;
+  }
   const btn = e.target.closest("a[data-contact]");
   if (btn) {
     recordContact(Number(btn.dataset.contact), btn.dataset.channel);
@@ -1241,7 +2437,7 @@ document.addEventListener("click", e => {
   }
   const compose = e.target.closest("[data-compose]");
   if (compose) {
-    openComposer(Number(compose.dataset.compose));
+    openComposer(Number(compose.dataset.compose), compose);
     return;
   }
   const remove = e.target.closest("[data-remove-msg]");
@@ -1282,6 +2478,8 @@ filterPanel.addEventListener("click", e => {
     toggleFilterSet(filters.ratings, btn.dataset.filterRating);
   } else if (btn.dataset.filterVolume !== undefined) {
     toggleFilterSet(filters.volumes, btn.dataset.filterVolume);
+  } else if (btn.dataset.filterStatus !== undefined) {
+    toggleFilterSet(filters.statuses, btn.dataset.filterStatus);
   } else if (btn.dataset.filterEmail !== undefined) {
     filters.hasEmail = !filters.hasEmail;
   } else {
@@ -1295,7 +2493,54 @@ filterSummary.addEventListener("click", e => {
   if (e.target.closest("#resetFilters")) resetFilters();
 });
 
+clearSearchFiltersBtn.addEventListener("click", clearSearchAndFilters);
+
 qEl.addEventListener("input", render);
+
+toTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+let toTopFrame = null;
+window.addEventListener("scroll", () => {
+  if (toTopFrame !== null) return;
+  toTopFrame = requestAnimationFrame(() => {
+    toTopFrame = null;
+    toTopBtn.hidden = window.scrollY < 520;
+  });
+}, { passive: true });
+
+document.addEventListener("keydown", e => {
+  if (composerBackdrop.hidden === false) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  if (e.key === "/" && !typing) {
+    e.preventDefault();
+    qEl.focus();
+  } else if (e.key === "Escape" && document.activeElement === qEl) {
+    qEl.value = "";
+    render();
+  }
+});
+
+trendRanges.addEventListener("click", e => {
+  const button = e.target.closest("[data-trend-range]");
+  if (!button) return;
+  trendRange = button.dataset.trendRange;
+  trendRanges.querySelectorAll("[data-trend-range]").forEach(option => {
+    option.setAttribute("aria-pressed", String(option === button));
+  });
+  renderTrendChart();
+});
+
+let trendResizeFrame = null;
+window.addEventListener("resize", () => {
+  if (trendResizeFrame !== null) cancelAnimationFrame(trendResizeFrame);
+  trendResizeFrame = requestAnimationFrame(() => {
+    trendResizeFrame = null;
+    renderTrendChart();
+  });
+});
 
 function deleteCustom(id){
   const r = RESTAURANTS.find(x => x.id === id);
@@ -1305,6 +2550,7 @@ function deleteCustom(id){
   const at = RESTAURANTS.indexOf(r);
   if (at >= 0) RESTAURANTS.splice(at, 1);
   delete pipeline[id];
+  expandedLogIds.delete(String(id));
   saveCustom();
   savePipeline();
   renderFilterUI();
@@ -1363,6 +2609,11 @@ addForm.addEventListener("submit", e => {
     reviews = Math.round(reviews);
   }
 
+  const email = f["email"].value.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return formFail("Enter a valid email address, or leave it blank.", f["email"]);
+  }
+
   const record = normalizeCustom({
     name: name,
     city: f["city"].value,
@@ -1371,7 +2622,7 @@ addForm.addEventListener("submit", e => {
     rating: rating,
     reviews: reviews,
     phone: f["phone"].value,
-    email: f["email"].value,
+    email: email,
     note: f["note"].value
   }, nextCustomId());
 
@@ -1383,6 +2634,7 @@ addForm.addEventListener("submit", e => {
   filters.cities.clear();
   filters.ratings.clear();
   filters.volumes.clear();
+  filters.statuses.clear();
   filters.hasEmail = false;
   qEl.value = "";
   renderFilterUI();
@@ -1390,6 +2642,7 @@ addForm.addEventListener("submit", e => {
 });
 
 let composeId = null;
+let composerReturnFocus = null;
 
 function composerFail(message, field){
   composerError.textContent = message;
@@ -1397,28 +2650,34 @@ function composerFail(message, field){
   if (field && field.focus) field.focus();
 }
 
-function openComposer(id){
+function openComposer(id, returnFocus){
   const r = RESTAURANTS.find(x => x.id === id);
   if (!r) return;
   composeId = id;
+  composerReturnFocus = returnFocus || document.activeElement;
   const f = composerForm.elements;
   composerTitle.textContent = "Email — " + r.name;
   composerHint.textContent = r.email
-    ? "Opens your mail app with this message, then logs it to this lead."
-    : "No email on file for this lead — type an address to send to.";
+    ? "Opens your mail app with this message, then logs the attempt. Confirm the contact once you have sent it."
+    : "No email on file for this lead — type an address to send to. The attempt is logged, not counted as contacted until confirmed.";
   f["to"].value = r.email || "";
-  f["subject"].value = emailSubject(r.name);
-  f["body"].value = emailBody(r.name);
+  f["subject"].value = emailSubject(r);
+  f["body"].value = emailBody(r);
   composerError.hidden = true;
   composerBackdrop.hidden = false;
+  document.body.classList.add("modal-open");
   if (r.email) f["body"].focus();
   else f["to"].focus();
 }
 
 function closeComposer(){
   composerBackdrop.hidden = true;
+  document.body.classList.remove("modal-open");
   composeId = null;
   composerError.hidden = true;
+  const target = composerReturnFocus;
+  composerReturnFocus = null;
+  if (target && document.contains(target) && typeof target.focus === "function") target.focus();
 }
 
 composerCancel.addEventListener("click", closeComposer);
@@ -1427,8 +2686,25 @@ composerBackdrop.addEventListener("click", e => {
   if (e.target === composerBackdrop) closeComposer();
 });
 
+function trapComposerFocus(e){
+  const focusable = [...composerBackdrop.querySelectorAll("button,input,textarea,select,a[href]")]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !composerBackdrop.hidden) closeComposer();
+  if (composerBackdrop.hidden) return;
+  if (e.key === "Escape") closeComposer();
+  else if (e.key === "Tab") trapComposerFocus(e);
 });
 
 composerForm.addEventListener("submit", e => {
@@ -1450,8 +2726,10 @@ composerForm.addEventListener("submit", e => {
   closeComposer();
   syncContactStamps();
   syncLogs();
+  renderTrendChart();
+  renderBreakdown();
 
-  window.location.href = "mailto:" + encodeURI(to) +
+  window.location.href = "mailto:" + encodeURIComponent(to) +
     "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(body);
 });
