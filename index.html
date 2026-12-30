@@ -94,6 +94,12 @@
   .prompt-copy.is-copied{background:#e7f5ec;border-color:#cfe6d7;color:#0f5132}
   .btn.demo-link{background:#fff3d6;border-color:#e9d39a;color:#6b4a12}
   .list-count{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+  .list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .list-toolbar .list-count{margin:0}
+  .list-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .list-actions .btn{font-size:12px;padding:6px 10px}
+  .list-action-note{font-size:12px;color:var(--muted)}
+  .prospect-print{display:none}
   .report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
   .report-actions .btn{font-size:12px;padding:7px 12px}
   .report-note{font-size:12px;color:var(--muted)}
@@ -411,17 +417,40 @@
   @media print{
     @page{margin:14mm}
     body{background:#fff;color:#000}
-    body > *:not(.report-print){display:none !important}
-    .report-print{display:block !important;color:#000;font-size:11px;line-height:1.35}
-    .report-print h1{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 4px}
-    .report-print h2{font-size:12px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:3px}
-    .report-print .report-print-meta{font-size:11px;color:#444;margin:0 0 8px}
-    .report-print p{margin:4px 0}
-    .report-print table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10.5px}
-    .report-print th,.report-print td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
-    .report-print th{background:#f0f0f0;font-weight:700}
-    .report-print td.num,.report-print th.num{text-align:right;white-space:nowrap}
-    .report-print tfoot td{font-weight:700}
+    body.print-report > *:not(.report-print){display:none !important}
+    body.print-prospect > *:not(.prospect-print){display:none !important}
+    body:not(.print-report):not(.print-prospect) > *:not(.prospect-print){display:none !important}
+    .report-print,.prospect-print{display:none}
+    body.print-report .report-print{display:block !important;color:#000;font-size:11px;line-height:1.35}
+    body.print-report .report-print h1{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 4px}
+    body.print-report .report-print h2{font-size:12px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:3px}
+    body.print-report .report-print .report-print-meta{font-size:11px;color:#444;margin:0 0 8px}
+    body.print-report .report-print p{margin:4px 0}
+    body.print-report .report-print table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10.5px}
+    body.print-report .report-print th,body.print-report .report-print td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+    body.print-report .report-print th{background:#f0f0f0;font-weight:700}
+    body.print-report .report-print td.num,body.print-report .report-print th.num{text-align:right;white-space:nowrap}
+    body.print-report .report-print tfoot td{font-weight:700}
+    body.print-prospect .prospect-print,
+    body:not(.print-report):not(.print-prospect) .prospect-print{display:block !important;color:#000;font-size:9.5px;line-height:1.3}
+    .prospect-print h1{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 3px}
+    .prospect-print .prospect-print-meta{font-size:10px;color:#444;margin:0 0 4px}
+    .prospect-print .prospect-print-head{border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:10px}
+    .prospect-print .prospect-print-head p{margin:2px 0}
+    .prospect-print .prospect-city{break-after:page;page-break-after:always}
+    .prospect-print .prospect-city:last-child{break-after:auto;page-break-after:auto}
+    .prospect-print h2{font-family:Georgia,"Times New Roman",serif;font-size:16px;margin:0 0 6px}
+    .prospect-print h2 span{font-family:inherit;font-size:10px;font-weight:400;color:#555}
+    .prospect-print table{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 10px;font-size:8.8px}
+    .prospect-print th,.prospect-print td{border:1px solid #999;padding:3px 4px;text-align:left;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+    .prospect-print th{background:#f0f0f0;font-weight:700;font-size:8.5px;text-transform:uppercase;letter-spacing:.03em}
+    .prospect-print tr{break-inside:avoid;page-break-inside:avoid}
+    .prospect-print th:nth-child(1),.prospect-print td:nth-child(1){width:19%}
+    .prospect-print th:nth-child(2),.prospect-print td:nth-child(2){width:18%}
+    .prospect-print th:nth-child(3),.prospect-print td:nth-child(3){width:15%}
+    .prospect-print th:nth-child(4),.prospect-print td:nth-child(4){width:18%}
+    .prospect-print th:nth-child(5),.prospect-print td:nth-child(5){width:30%}
+    .prospect-print .prospect-empty{font-size:11px;color:#444}
   }
 </style>
 </head>
@@ -596,6 +625,14 @@
     <p id="emptyStateText"></p>
     <button class="btn primary" id="clearSearchFilters" type="button">Clear search and filters</button>
   </div>
+  <div class="list-toolbar">
+    <p class="list-count" id="resultStatus" role="status" aria-live="polite"></p>
+    <div class="list-actions" role="group" aria-label="Prospect list export">
+      <button class="btn" type="button" id="exportProspectsCsv">Download CSV</button>
+      <button class="btn" type="button" id="printProspectSheet">Print sheet</button>
+      <span class="list-action-note" id="prospectSheetStatus" role="status" aria-live="polite"></span>
+    </div>
+  </div>
   <table id="table">
     <caption class="sr-only">Restaurant prospects with contact details and outreach status</caption>
     <thead>
@@ -611,7 +648,6 @@
     <tbody id="rows"></tbody>
   </table>
   <div class="cards" id="cards"></div>
-  <p class="list-count" id="resultStatus" role="status" aria-live="polite"></p>
 </main>
 
 <button class="to-top" id="toTop" type="button" aria-label="Back to top" hidden>↑</button>
@@ -657,6 +693,7 @@
 
 <p class="sr-only" id="promptStatus" role="status" aria-live="polite"></p>
 <section class="report-print" id="reportPrint" aria-hidden="true"></section>
+<section class="prospect-print" id="prospectPrint" aria-hidden="true"></section>
 
 <script>
 const RESTAURANTS = [
@@ -1313,6 +1350,10 @@ const exportDashboardCsvBtn = document.getElementById("exportDashboardCsv");
 const printDashboardSummaryBtn = document.getElementById("printDashboardSummary");
 const reportStatus = document.getElementById("reportStatus");
 const reportPrint = document.getElementById("reportPrint");
+const exportProspectsCsvBtn = document.getElementById("exportProspectsCsv");
+const printProspectSheetBtn = document.getElementById("printProspectSheet");
+const prospectSheetStatus = document.getElementById("prospectSheetStatus");
+const prospectPrint = document.getElementById("prospectPrint");
 const expandedLogIds = new Set();
 let demoPromptTemplatePromise = null;
 const promptCopyTimers = new Map();
@@ -2637,6 +2678,96 @@ function printDashboardSummary(){
     '<table><thead><tr><th>Period</th><th class="num">Outreach</th><th class="num">Replies</th><th class="num">Wins</th></tr></thead>' +
     '<tbody>' + trendBody + '</tbody>' + trendFoot + '</table>';
   reportStatus.textContent = "Print summary ready.";
+  document.body.classList.remove("print-prospect");
+  document.body.classList.add("print-report");
+  window.print();
+}
+
+function prospectListCsv(list){
+  const rows = [["Name", "City", "Area", "Cuisine", "Rating", "Reviews", "Phone", "Email", "Status", "Next contact", "Lead note", "CRM notes"]];
+  list.forEach(r => {
+    const entry = entryFor(r.id);
+    rows.push([
+      r.name, r.city, r.area, r.cuisine, r.rating == null ? "" : r.rating, r.reviews,
+      r.phone, r.email || "", entry.status, entry.followUpAt, r.note, entry.notes
+    ]);
+  });
+  return rows.map(row => row.map(csvField).join(",")).join("\r\n");
+}
+
+function exportProspectsCsv(){
+  const list = visible();
+  if (!list.length) {
+    prospectSheetStatus.textContent = "No matching prospects to export.";
+    return;
+  }
+  const now = new Date();
+  const stamp = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+  const blob = new Blob(["\ufeff" + prospectListCsv(list)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "gmo-web-resto-prospects-" + stamp + ".csv";
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  prospectSheetStatus.textContent = "Prospect CSV downloaded.";
+}
+
+function renderProspectSheet(list){
+  const groups = new Map();
+  list.forEach(r => {
+    if (!groups.has(r.city)) groups.set(r.city, []);
+    groups.get(r.city).push(r);
+  });
+  const cities = [...groups.keys()].sort((a, b) => a.localeCompare(b));
+  if (!cities.length) {
+    prospectPrint.innerHTML = '<p class="prospect-empty">No matching prospects.</p>';
+    return;
+  }
+  const generated = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  prospectPrint.innerHTML =
+    '<div class="prospect-print-head">' +
+      '<h1>Prospect sheet</h1>' +
+      '<p class="prospect-print-meta">GMO Web Resto · Generated ' + esc(generated) + ' · ' + list.length + ' prospect' + (list.length === 1 ? "" : "s") + ' · ' + cities.length + ' cit' + (cities.length === 1 ? "y" : "ies") + '</p>' +
+      '<p><strong>Filters:</strong> ' + esc(reportFilterText()) + '</p>' +
+    '</div>' +
+    cities.map(city => {
+      const items = groups.get(city).slice().sort((a, b) => a.name.localeCompare(b.name));
+      const rows = items.map(r => {
+        const entry = entryFor(r.id);
+        const rating = r.rating == null ? "Unrated" : r.rating.toFixed(1);
+        const notes = [entry.notes.trim(), r.note].filter(Boolean).join(" — ");
+        return '<tr>' +
+          '<td><strong>' + esc(r.name) + '</strong><br>' + esc(r.cuisine || "") + '</td>' +
+          '<td><strong>' + esc(r.phone || "No phone") + '</strong><br>' + esc(r.email || "No email") + '</td>' +
+          '<td>' + esc(r.area || r.city) + '</td>' +
+          '<td>Status: <strong>' + esc(entry.status) + '</strong><br>Rating: ' + esc(rating) + ' · ' + r.reviews.toLocaleString("en-US") + ' reviews<br>Next contact: ' + esc(entry.followUpAt || "—") + '</td>' +
+          '<td>' + esc(notes || "—") + '</td>' +
+        '</tr>';
+      }).join("");
+      return '<section class="prospect-city">' +
+        '<h2>' + esc(city) + ' <span>' + items.length + ' prospect' + (items.length === 1 ? "" : "s") + '</span></h2>' +
+        '<table><thead><tr><th>Restaurant</th><th>Contact</th><th>Location</th><th>Pipeline</th><th>Notes</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+      '</section>';
+    }).join("");
+}
+
+function printProspectSheet(){
+  const list = visible();
+  if (!list.length) {
+    prospectSheetStatus.textContent = "No matching prospects to print.";
+    return;
+  }
+  renderProspectSheet(list);
+  document.body.classList.remove("print-report");
+  document.body.classList.add("print-prospect");
+  prospectSheetStatus.textContent = "Prospect sheet ready.";
   window.print();
 }
 
@@ -2733,6 +2864,7 @@ function render(){
   cardsEl.hidden = list.length === 0;
   renderEmptyState(list.length);
   resultStatus.textContent = "Showing " + list.length + " of " + RESTAURANTS.length + " restaurants.";
+  renderProspectSheet(list);
 
   document.getElementById("statCount").textContent = RESTAURANTS.length;
   document.getElementById("statCities").textContent = new Set(RESTAURANTS.map(r => r.city)).size;
@@ -2840,6 +2972,11 @@ qEl.addEventListener("input", render);
 
 exportDashboardCsvBtn.addEventListener("click", exportDashboardCsv);
 printDashboardSummaryBtn.addEventListener("click", printDashboardSummary);
+exportProspectsCsvBtn.addEventListener("click", exportProspectsCsv);
+printProspectSheetBtn.addEventListener("click", printProspectSheet);
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("print-report", "print-prospect");
+});
 
 toTopBtn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
