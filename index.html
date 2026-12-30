@@ -94,6 +94,10 @@
   .prompt-copy.is-copied{background:#e7f5ec;border-color:#cfe6d7;color:#0f5132}
   .btn.demo-link{background:#fff3d6;border-color:#e9d39a;color:#6b4a12}
   .list-count{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+  .report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .report-actions .btn{font-size:12px;padding:7px 12px}
+  .report-note{font-size:12px;color:var(--muted)}
+  .report-print{display:none}
   .to-top{
     position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;
     width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
@@ -404,6 +408,21 @@
     .btn,.chip{min-height:40px}
     .log-remove{min-width:36px;min-height:36px}
   }
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff;color:#000}
+    body > *:not(.report-print){display:none !important}
+    .report-print{display:block !important;color:#000;font-size:11px;line-height:1.35}
+    .report-print h1{font-family:Georgia,"Times New Roman",serif;font-size:22px;margin:0 0 4px}
+    .report-print h2{font-size:12px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;padding-bottom:3px}
+    .report-print .report-print-meta{font-size:11px;color:#444;margin:0 0 8px}
+    .report-print p{margin:4px 0}
+    .report-print table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10.5px}
+    .report-print th,.report-print td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+    .report-print th{background:#f0f0f0;font-weight:700}
+    .report-print td.num,.report-print th.num{text-align:right;white-space:nowrap}
+    .report-print tfoot td{font-weight:700}
+  }
 </style>
 </head>
 <body>
@@ -463,6 +482,11 @@
         <div class="dash-figure"><b id="dashTotal">30</b><span>Total prospects</span></div>
         <div class="dash-figure"><b id="dashEmail">4</b><span>With email on file</span></div>
       </div>
+    </div>
+    <div class="report-actions" role="group" aria-label="Dashboard report export">
+      <button class="btn" type="button" id="exportDashboardCsv">Download CSV</button>
+      <button class="btn" type="button" id="printDashboardSummary">Print summary</button>
+      <span class="report-note" id="reportStatus" role="status" aria-live="polite">Uses the selected trend range and active filters.</span>
     </div>
     <div class="dash-stages" id="dashStages"></div>
     <div class="conv" id="dashConversion"></div>
@@ -632,6 +656,7 @@
 </div>
 
 <p class="sr-only" id="promptStatus" role="status" aria-live="polite"></p>
+<section class="report-print" id="reportPrint" aria-hidden="true"></section>
 
 <script>
 const RESTAURANTS = [
@@ -1284,6 +1309,10 @@ const composerForm = document.getElementById("composerForm");
 const composerError = document.getElementById("composerError");
 const composerCancel = document.getElementById("composerCancel");
 const promptStatus = document.getElementById("promptStatus");
+const exportDashboardCsvBtn = document.getElementById("exportDashboardCsv");
+const printDashboardSummaryBtn = document.getElementById("printDashboardSummary");
+const reportStatus = document.getElementById("reportStatus");
+const reportPrint = document.getElementById("reportPrint");
 const expandedLogIds = new Set();
 let demoPromptTemplatePromise = null;
 const promptCopyTimers = new Map();
@@ -2060,10 +2089,10 @@ function statusBlock(r){
       'aria-label="Outreach notes for ' + esc(r.name) + '">' + esc(entry.notes) + '</textarea>';
 }
 
-function stageCounts(){
+function stageCounts(list){
   const counts = {};
   STATUSES.forEach(s => { counts[s] = 0; });
-  RESTAURANTS.forEach(r => {
+  (list || RESTAURANTS).forEach(r => {
     const status = entryFor(r.id).status;
     if (counts[status] === undefined) counts[status] = 0;
     counts[status]++;
@@ -2091,9 +2120,9 @@ function funnelLevelFor(r){
   return level;
 }
 
-function funnelCounts(){
+function funnelCounts(list){
   const counts = { contacted: 0, replied: 0, won: 0 };
-  RESTAURANTS.forEach(r => {
+  (list || RESTAURANTS).forEach(r => {
     const level = funnelLevelFor(r);
     if (level >= 1) counts.contacted++;
     if (level >= 2) counts.replied++;
@@ -2145,9 +2174,9 @@ function trendStatusTarget(event){
   return parts.length === 2 ? parts[1].trim() : "";
 }
 
-function collectTrendEvents(){
+function collectTrendEvents(list){
   const events = [];
-  RESTAURANTS.forEach(r => {
+  (list || RESTAURANTS).forEach(r => {
     entryFor(r.id).messages.forEach(message => {
       const at = Date.parse(message.at);
       if (!Number.isFinite(at)) return;
@@ -2287,10 +2316,10 @@ const CHANNEL_ROWS = [
   { channel: "Email", label: "Email", color: "#2f4f74" }
 ];
 
-function channelActivityCounts(){
+function channelActivityCounts(list){
   const counts = {};
   CHANNEL_ROWS.forEach(item => { counts[item.channel] = 0; });
-  RESTAURANTS.forEach(r => {
+  (list || RESTAURANTS).forEach(r => {
     entryFor(r.id).messages.forEach(message => {
       if (counts[message.channel] !== undefined) counts[message.channel]++;
     });
@@ -2437,6 +2466,178 @@ function renderFollowUpQueue(){
       body +
     '</section>';
   }).join("") + '</div>';
+}
+
+function reportRangeInfo(){
+  return {
+    rangePeriod: trendRange === "7d" ? "last 7 days" : trendRange === "30d" ? "last 30 days" : trendRange === "90d" ? "last 90 days" : "all time",
+    rangeLabel: trendRange === "7d" ? "7 days" : trendRange === "30d" ? "30 days" : trendRange === "90d" ? "90 days" : "All time",
+    granularity: trendRange === "7d" ? "Daily" : "Weekly"
+  };
+}
+
+function reportFilterText(){
+  const parts = [];
+  if (filters.cities.size) parts.push("Cities: " + [...filters.cities].sort().join(", "));
+  if (filters.ratings.size) parts.push("Rating: " + RATING_BANDS.filter(b => filters.ratings.has(b.key)).map(b => b.label).join(", "));
+  if (filters.volumes.size) parts.push("Reviews: " + VOLUME_BANDS.filter(b => filters.volumes.has(b.key)).map(b => b.label).join(", "));
+  if (filters.statuses.size) parts.push("Status: " + STATUSES.filter(s => filters.statuses.has(s)).join(", "));
+  if (filters.hasEmail) parts.push("Has email");
+  const q = qEl.value.trim();
+  if (q) parts.push("Search: " + q);
+  return parts.length ? parts.join(" | ") : "None";
+}
+
+function followUpReportCounts(list, today){
+  const counts = { overdue: 0, today: 0, upcoming: 0 };
+  list.forEach(r => {
+    const value = entryFor(r.id).followUpAt;
+    if (!parseDateOnly(value)) return;
+    const due = followUpDue(value, today);
+    if (counts[due.bucket] !== undefined) counts[due.bucket]++;
+  });
+  return counts;
+}
+
+function buildDashboardReport(){
+  const list = visible();
+  const now = new Date();
+  const range = reportRangeInfo();
+  const channels = channelActivityCounts(list);
+  return {
+    list: list,
+    generatedAt: now,
+    generatedLabel: now.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    rangePeriod: range.rangePeriod,
+    rangeLabel: range.rangeLabel,
+    granularity: range.granularity,
+    filtersLabel: reportFilterText(),
+    counts: stageCounts(list),
+    funnel: funnelCounts(list),
+    follow: followUpReportCounts(list, startOfLocalDay(now)),
+    channels: channels,
+    channelTotal: CHANNEL_ROWS.reduce((sum, item) => sum + channels[item.channel], 0),
+    buckets: trendBuckets(trendRange, collectTrendEvents(list), now)
+  };
+}
+
+function csvField(value){
+  return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
+}
+
+function dashboardReportCsv(report){
+  const rows = [];
+  rows.push(["GMO Web Resto — Dashboard report"]);
+  rows.push(["Generated", report.generatedLabel]);
+  rows.push(["Trend range", report.rangeLabel + " (" + report.rangePeriod + ")"]);
+  rows.push(["Granularity", report.granularity]);
+  rows.push(["Filters", report.filtersLabel]);
+  rows.push([]);
+  rows.push(["KPI totals", "Value"]);
+  rows.push(["Prospects in report", report.list.length]);
+  rows.push(["With email on file", report.list.filter(r => r.email).length]);
+  STATUSES.forEach(status => rows.push(["Stage: " + status, report.counts[status] || 0]));
+  rows.push(["Confirmed contacted", report.funnel.contacted]);
+  rows.push(["Confirmed replied", report.funnel.replied]);
+  rows.push(["Confirmed won", report.funnel.won]);
+  rows.push(["Follow-ups overdue", report.follow.overdue]);
+  rows.push(["Follow-ups due today", report.follow.today]);
+  rows.push(["Follow-ups upcoming", report.follow.upcoming]);
+  CHANNEL_ROWS.forEach(item => rows.push(["Channel activity (all dates): " + item.label, report.channels[item.channel]]));
+  rows.push(["Total logged activity (all dates)", report.channelTotal]);
+  rows.push([]);
+  rows.push(["Trend rows — " + report.granularity + " · " + report.rangePeriod]);
+  rows.push(["Period", "Start", "End", "Outreach", "Replies", "Wins"]);
+  if (report.buckets.length) {
+    report.buckets.forEach(bucket => {
+      const start = new Date(bucket.start).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      const end = new Date(bucket.end - 1).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      rows.push([bucket.ariaLabel || bucket.label, start, end, bucket.outreach, bucket.replies, bucket.wins]);
+    });
+    const totals = report.buckets.reduce((acc, bucket) => ({
+      outreach: acc.outreach + bucket.outreach,
+      replies: acc.replies + bucket.replies,
+      wins: acc.wins + bucket.wins
+    }), { outreach: 0, replies: 0, wins: 0 });
+    rows.push(["Total", "", "", totals.outreach, totals.replies, totals.wins]);
+  } else {
+    rows.push(["No outreach, replies or wins recorded in this range", "", "", "", "", ""]);
+  }
+  return rows.map(row => row.map(csvField).join(",")).join("\r\n");
+}
+
+function exportDashboardCsv(){
+  const report = buildDashboardReport();
+  const stamp = report.generatedAt.getFullYear() + "-" +
+    String(report.generatedAt.getMonth() + 1).padStart(2, "0") + "-" +
+    String(report.generatedAt.getDate()).padStart(2, "0");
+  const blob = new Blob(["\ufeff" + dashboardReportCsv(report)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "gmo-web-resto-dashboard-" + stamp + ".csv";
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  reportStatus.textContent = "Dashboard CSV downloaded.";
+}
+
+function printDashboardSummary(){
+  const report = buildDashboardReport();
+  const stageRows = STATUSES.map(status =>
+    '<tr><td>' + esc(status) + '</td><td class="num">' + (report.counts[status] || 0) + '</td></tr>'
+  ).join("");
+  const channelRows = CHANNEL_ROWS.map(item =>
+    '<tr><td>' + esc(item.label) + '</td><td class="num">' + report.channels[item.channel] + '</td></tr>'
+  ).join("");
+  const trendBody = report.buckets.length
+    ? report.buckets.map(bucket =>
+        '<tr><td>' + esc(bucket.ariaLabel || bucket.label) + '</td>' +
+        '<td class="num">' + bucket.outreach + '</td>' +
+        '<td class="num">' + bucket.replies + '</td>' +
+        '<td class="num">' + bucket.wins + '</td></tr>'
+      ).join("")
+    : '<tr><td colspan="4">No outreach, replies or wins recorded in this range.</td></tr>';
+  const trendTotals = report.buckets.reduce((acc, bucket) => ({
+    outreach: acc.outreach + bucket.outreach,
+    replies: acc.replies + bucket.replies,
+    wins: acc.wins + bucket.wins
+  }), { outreach: 0, replies: 0, wins: 0 });
+  const trendFoot = report.buckets.length
+    ? '<tfoot><tr><td>Total</td>' +
+      '<td class="num">' + trendTotals.outreach + '</td>' +
+      '<td class="num">' + trendTotals.replies + '</td>' +
+      '<td class="num">' + trendTotals.wins + '</td></tr></tfoot>'
+    : '';
+
+  reportPrint.innerHTML =
+    '<h1>Pipeline performance summary</h1>' +
+    '<p class="report-print-meta">GMO Web Resto · Generated ' + esc(report.generatedLabel) + '</p>' +
+    '<p><strong>Selected range:</strong> ' + esc(report.rangeLabel + " (" + report.rangePeriod + ")") + '<br>' +
+    '<strong>Filters:</strong> ' + esc(report.filtersLabel) + '</p>' +
+    '<h2>KPI totals</h2>' +
+    '<table><tbody>' +
+      '<tr><td>Prospects in report</td><td class="num">' + report.list.length + '</td></tr>' +
+      '<tr><td>With email on file</td><td class="num">' + report.list.filter(r => r.email).length + '</td></tr>' +
+      stageRows +
+      '<tr><td>Confirmed contacted</td><td class="num">' + report.funnel.contacted + '</td></tr>' +
+      '<tr><td>Confirmed replied</td><td class="num">' + report.funnel.replied + '</td></tr>' +
+      '<tr><td>Confirmed won</td><td class="num">' + report.funnel.won + '</td></tr>' +
+      '<tr><td>Follow-ups overdue</td><td class="num">' + report.follow.overdue + '</td></tr>' +
+      '<tr><td>Follow-ups due today</td><td class="num">' + report.follow.today + '</td></tr>' +
+      '<tr><td>Follow-ups upcoming</td><td class="num">' + report.follow.upcoming + '</td></tr>' +
+    '</tbody></table>' +
+    '<h2>Channel activity — all dates</h2>' +
+    '<table><tbody>' + channelRows +
+      '<tr><td>Total logged activity</td><td class="num">' + report.channelTotal + '</td></tr>' +
+    '</tbody></table>' +
+    '<h2>Trend rows — ' + esc(report.granularity) + ' · ' + esc(report.rangePeriod) + '</h2>' +
+    '<table><thead><tr><th>Period</th><th class="num">Outreach</th><th class="num">Replies</th><th class="num">Wins</th></tr></thead>' +
+    '<tbody>' + trendBody + '</tbody>' + trendFoot + '</table>';
+  reportStatus.textContent = "Print summary ready.";
+  window.print();
 }
 
 function renderDashboard(){
@@ -2636,6 +2837,9 @@ filterSummary.addEventListener("click", e => {
 clearSearchFiltersBtn.addEventListener("click", clearSearchAndFilters);
 
 qEl.addEventListener("input", render);
+
+exportDashboardCsvBtn.addEventListener("click", exportDashboardCsv);
+printDashboardSummaryBtn.addEventListener("click", printDashboardSummary);
 
 toTopBtn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
