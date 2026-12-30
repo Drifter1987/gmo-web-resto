@@ -291,6 +291,40 @@
   .bdown-table tfoot th,.bdown-table tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700;padding-top:7px}
   .bdown-pct{display:block;font-size:10px;font-weight:400;color:var(--muted);line-height:1.2}
   .bdown-empty{margin:8px 0 0;color:var(--muted);font-size:12px}
+  .followup-panel{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .followup-groups{display:grid;gap:12px;margin-top:12px}
+  .followup-group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf9}
+  .followup-group.bucket-overdue{border-color:#f3d8d0;background:#fff9f7}
+  .followup-group.bucket-today{border-color:#f0e2c4;background:#fffcf5}
+  .followup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .followup-head h4{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .followup-count{font-size:12px;font-weight:700;color:var(--ink)}
+  .followup-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .followup-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)}
+  .followup-item:first-child{border-top:0;padding-top:0}
+  .followup-item:last-child{padding-bottom:0}
+  .followup-who{min-width:0;flex:1 1 180px}
+  .followup-name{font-weight:650;font-size:14px;line-height:1.3}
+  .followup-meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .followup-due{font-size:12px;font-weight:700;margin-top:3px}
+  .followup-due.overdue{color:var(--terra)}
+  .followup-due.today{color:#8a6415}
+  .followup-due.upcoming{color:var(--cedar)}
+  .followup-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .followup-actions .btn{font-size:11px;padding:5px 9px}
+  .followup-actions input[type="date"]{
+    padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;
+    font:inherit;font-size:12px;color:var(--ink);min-height:36px;
+  }
+  .followup-actions input[type="date"]:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
+  .followup-none{margin:0;color:var(--muted);font-size:12px}
+  .followup-empty{margin:10px 0 0;padding:12px;border-radius:8px;background:#fffdf9;color:var(--muted);font-size:13px;text-align:center}
+  .followup-field{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .followup-field input{
+    width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);
+    font:inherit;font-size:12.5px;color:var(--ink);
+  }
+  .followup-field input:focus{outline:2px solid rgba(15,81,50,.35);outline-offset:1px}
   .empty-state{
     margin-top:16px;padding:28px 18px;border:1px dashed var(--line);border-radius:14px;
     background:var(--card);text-align:center;
@@ -432,6 +466,15 @@
     </div>
     <div class="dash-stages" id="dashStages"></div>
     <div class="conv" id="dashConversion"></div>
+    <section class="followup-panel" aria-labelledby="followupTitle">
+      <div class="trend-head">
+        <div>
+          <h3 class="trend-title" id="followupTitle">Follow-up queue</h3>
+          <p class="trend-copy">Set a next-contact date on any lead. Overdue, due-today and upcoming follow-ups appear here and stay synced with the saved pipeline.</p>
+        </div>
+      </div>
+      <div id="followUpQueue"></div>
+    </section>
     <div class="trend-panel">
       <div class="trend-head">
         <div>
@@ -1226,6 +1269,7 @@ const dashTotal = document.getElementById("dashTotal");
 const dashEmail = document.getElementById("dashEmail");
 const dashStages = document.getElementById("dashStages");
 const dashConversion = document.getElementById("dashConversion");
+const followUpQueue = document.getElementById("followUpQueue");
 const trendRanges = document.getElementById("trendRanges");
 const trendCopy = document.getElementById("trendCopy");
 const trendChart = document.getElementById("trendChart");
@@ -1876,6 +1920,7 @@ function entryFor(id){
     notes: typeof src.notes === "string" ? src.notes : "",
     contactAt: typeof src.contactAt === "string" ? src.contactAt : null,
     contactChannel: typeof src.contactChannel === "string" ? src.contactChannel : "",
+    followUpAt: typeof src.followUpAt === "string" && parseDateOnly(src.followUpAt) ? src.followUpAt : "",
     messages: Array.isArray(src.messages) ? src.messages.map(normalizeMessage).filter(Boolean) : []
   };
 }
@@ -1933,6 +1978,7 @@ function updateField(id, field, value){
   pipeline[id] = entry;
   savePipeline();
   if (field === "status") { syncBadges(); syncContactStamps(); renderDashboard(); syncLogs(); }
+  if (field === "followUpAt") { syncFollowUpInputs(); renderDashboard(); }
 }
 
 function syncBadges(){
@@ -1944,6 +1990,13 @@ function syncBadges(){
   document.querySelectorAll("select[data-status]").forEach(select => {
     const entry = entryFor(Number(select.dataset.status));
     if (select.value !== entry.status) select.value = entry.status;
+  });
+}
+
+function syncFollowUpInputs(){
+  document.querySelectorAll("input[data-followup]").forEach(input => {
+    const value = entryFor(Number(input.dataset.followup)).followUpAt;
+    if (input.value !== value) input.value = value;
   });
 }
 
@@ -2000,6 +2053,9 @@ function statusBlock(r){
     '<select class="status-select" data-status="' + r.id + '" aria-label="Outreach status for ' + esc(r.name) + '">' +
       statusOptions(entry.status) +
     '</select>' +
+    '<label class="followup-field"><span>Next contact</span>' +
+      '<input type="date" data-followup="' + r.id + '" value="' + esc(entry.followUpAt) + '" aria-label="Next contact date for ' + esc(r.name) + '">' +
+    '</label>' +
     '<textarea class="notes-input" data-notes="' + r.id + '" rows="1" placeholder="Notes…" ' +
       'aria-label="Outreach notes for ' + esc(r.name) + '">' + esc(entry.notes) + '</textarea>';
 }
@@ -2052,6 +2108,27 @@ function pct(part, whole){
 
 function startOfLocalDay(date){
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function parseDateOnly(value){
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parts = value.split("-").map(Number);
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  if (date.getFullYear() !== parts[0] || date.getMonth() !== parts[1] - 1 || date.getDate() !== parts[2]) return null;
+  return date;
+}
+
+function followUpDue(value, today){
+  const date = parseDateOnly(value);
+  if (!date) return { bucket: "", label: "" };
+  const diff = Math.round((date.getTime() - today.getTime()) / 86400000);
+  const formatted = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  if (diff < 0) {
+    const overdueDays = Math.abs(diff);
+    return { bucket: "overdue", label: overdueDays + (overdueDays === 1 ? " day overdue" : " days overdue") + " · " + formatted };
+  }
+  if (diff === 0) return { bucket: "today", label: "Due today · " + formatted };
+  return { bucket: "upcoming", label: "In " + diff + (diff === 1 ? " day" : " days") + " · " + formatted };
 }
 
 function startOfLocalWeek(date){
@@ -2316,6 +2393,52 @@ function renderBreakdown(){
   ratingBreakdown.innerHTML = breakdownTableHtml("Rating band", "All bands", bandRows, "No leads to break down by rating band yet.");
 }
 
+const FOLLOW_UP_BUCKETS = [
+  { key: "overdue", label: "Overdue", empty: "No overdue follow-ups." },
+  { key: "today", label: "Due today", empty: "No follow-ups due today." },
+  { key: "upcoming", label: "Upcoming", empty: "No upcoming follow-ups scheduled." }
+];
+
+function renderFollowUpQueue(){
+  const today = startOfLocalDay(new Date());
+  const scheduled = [];
+  RESTAURANTS.forEach(r => {
+    const entry = entryFor(r.id);
+    if (!parseDateOnly(entry.followUpAt)) return;
+    scheduled.push({ r: r, entry: entry, due: followUpDue(entry.followUpAt, today) });
+  });
+
+  if (!scheduled.length) {
+    followUpQueue.innerHTML = '<p class="followup-empty">No follow-ups scheduled yet. Set a next-contact date on any lead to see it here.</p>';
+    return;
+  }
+
+  followUpQueue.innerHTML = '<div class="followup-groups">' + FOLLOW_UP_BUCKETS.map(bucket => {
+    const items = scheduled
+      .filter(item => item.due.bucket === bucket.key)
+      .sort((a, b) => a.entry.followUpAt.localeCompare(b.entry.followUpAt) || a.r.name.localeCompare(b.r.name));
+    const body = items.length
+      ? '<ul class="followup-list">' + items.map(item =>
+          '<li class="followup-item">' +
+            '<div class="followup-who">' +
+              '<div class="followup-name">' + esc(item.r.name) + '</div>' +
+              '<div class="followup-meta">' + esc(item.r.city) + ' · ' + esc(item.entry.status) + '</div>' +
+              '<div class="followup-due ' + item.due.bucket + '">' + esc(item.due.label) + '</div>' +
+            '</div>' +
+            '<div class="followup-actions">' +
+              '<input type="date" data-followup-reschedule="' + item.r.id + '" value="' + esc(item.entry.followUpAt) + '" aria-label="New follow-up date for ' + esc(item.r.name) + '">' +
+              '<button class="btn" type="button" data-followup-done="' + item.r.id + '" aria-label="Mark follow-up complete for ' + esc(item.r.name) + '">Mark done</button>' +
+            '</div>' +
+          '</li>'
+        ).join("") + '</ul>'
+      : '<p class="followup-none">' + esc(bucket.empty) + '</p>';
+    return '<section class="followup-group bucket-' + bucket.key + '">' +
+      '<div class="followup-head"><h4>' + esc(bucket.label) + '</h4><span class="followup-count">' + items.length + '</span></div>' +
+      body +
+    '</section>';
+  }).join("") + '</div>';
+}
+
 function renderDashboard(){
   const counts = stageCounts();
   const total = RESTAURANTS.length;
@@ -2346,6 +2469,7 @@ function renderDashboard(){
       '<small>' + (replied ? pct(won, replied) + " of replied" : "—") + '</small></div>';
   renderTrendChart();
   renderBreakdown();
+  renderFollowUpQueue();
 }
 
 function render(){
@@ -2420,6 +2544,11 @@ function render(){
 }
 
 document.addEventListener("click", e => {
+  const followUpDone = e.target.closest("[data-followup-done]");
+  if (followUpDone) {
+    updateField(Number(followUpDone.dataset.followupDone), "followUpAt", "");
+    return;
+  }
   const confirmContact = e.target.closest("[data-confirm-contact]");
   if (confirmContact) {
     updateField(Number(confirmContact.dataset.confirmContact), "status", "Contacted");
@@ -2453,8 +2582,19 @@ document.addEventListener("click", e => {
 
 document.addEventListener("change", e => {
   const select = e.target.closest("select[data-status]");
-  if (!select) return;
-  updateField(Number(select.dataset.status), "status", select.value);
+  if (select) {
+    updateField(Number(select.dataset.status), "status", select.value);
+    return;
+  }
+  const followUp = e.target.closest("input[data-followup]");
+  if (followUp) {
+    updateField(Number(followUp.dataset.followup), "followUpAt", followUp.value);
+    return;
+  }
+  const reschedule = e.target.closest("input[data-followup-reschedule]");
+  if (reschedule) {
+    updateField(Number(reschedule.dataset.followupReschedule), "followUpAt", reschedule.value);
+  }
 });
 
 document.addEventListener("input", e => {
